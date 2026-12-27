@@ -8,10 +8,10 @@ interface ConsequenceBannerProps {
 /** Menampilkan akibat dari pilihan yang baru saja dikirim siswa. */
 export function ConsequenceBanner({ choiceText, consequence }: ConsequenceBannerProps) {
   return (
-    <div className="border-periwinkle/45 bg-primary-soft/75 mt-5 flex items-start gap-3 rounded-2xl border px-4 py-4 sm:px-5">
+    <div className="mt-5 flex items-start gap-3 rounded-xl border-2 border-ink bg-lavender px-4 py-4 shadow-soft sm:px-5">
       <span
         aria-hidden="true"
-        className="text-primary shadow-soft mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-white"
+        className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink bg-surface text-primary"
       >
         <FlagIcon className="size-4" />
       </span>

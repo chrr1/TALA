@@ -6,6 +6,7 @@ import { SceneForm } from '@/components/story/SceneForm';
 import { StoryEnding } from '@/components/story/StoryEnding';
 import { StoryIntro } from '@/components/story/StoryIntro';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Mascot } from '@/components/ui/Mascot';
 import { ArrowLeftIcon, FlagIcon, RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage, type SubmitAnswerResult } from '@/data/repository';
 import { findEnding, findScene, getAvailableChoices } from '@/engine/storyEngine';
@@ -48,6 +49,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
   const [loadToken, setLoadToken] = useState(0);
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [isReasonReady, setIsReasonReady] = useState(false);
 
   const requestIdRef = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -152,6 +154,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
       choiceId,
       reason,
     });
+    setIsReasonReady(false);
 
     if (result.attempt.status === 'completed') {
       setPlayer({ status: 'completed', storyCase, attempt: result.attempt });
@@ -279,7 +282,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
 
   return (
     <SiteLayout>
-      <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-14 sm:px-6 sm:pt-10">
+      <div className="mx-auto w-full max-w-4xl px-4 pt-6 pb-14 sm:px-6 sm:pt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <ButtonLink to="/" variant="secondary" size="sm">
             <ArrowLeftIcon className="size-4" />
@@ -289,47 +292,68 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
             <span className="hidden text-xs font-semibold text-ink-soft sm:inline">
               {storyCase.title}
             </span>
-            <span className="bg-panel-soft shadow-soft inline-flex items-center gap-1.5 rounded-full border border-white/70 px-3.5 py-1.5 text-xs font-extrabold text-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft">
               <FlagIcon className="size-3.5" />
               Langkah {stepNumber}
             </span>
           </div>
         </div>
 
-        <article className="rounded-panel border border-white/70 bg-surface/90 p-4 shadow-card backdrop-blur sm:p-7">
-          <p className="px-1 text-xs font-bold tracking-[0.18em] text-primary uppercase sm:px-2">
-            {storyCase.category}
-          </p>
+        <article className="rounded-panel border-2 border-ink bg-surface p-4 shadow-card sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
+              {storyCase.category}
+            </p>
+            <span className="text-xs font-extrabold text-ink-muted">
+              Adegan {stepNumber}
+            </span>
+          </div>
 
-          {lastConsequence ? (
-            <div className="sm:px-1">
-              <ConsequenceBanner
-                choiceText={lastConsequence.text}
-                consequence={lastConsequence.consequence}
+          {/* Panggung maskot di tengah atas */}
+          <div className="mt-4 flex flex-col items-center rounded-card border-2 border-ink bg-surface px-5 py-6 text-center shadow-soft sm:py-7">
+            <div className="grid size-32 place-items-center rounded-card border-2 border-ink bg-surface p-3 shadow-soft sm:size-40">
+              <Mascot
+                mood={isReasonReady ? 'encouraging' : 'thinking'}
+                size="lg"
+                className="animate-float size-26 sm:size-32"
               />
             </div>
+            <p className="mt-3 inline-flex items-center rounded-lg border-2 border-ink bg-peach px-3 py-1 text-xs font-extrabold text-ink">
+              {isReasonReady
+                ? 'Alasanmu sudah siap! Tinggal kirim keputusan.'
+                : 'Tala sedang menyimak pertimbanganmu…'}
+            </p>
+          </div>
+
+          {lastConsequence ? (
+            <ConsequenceBanner
+              choiceText={lastConsequence.text}
+              consequence={lastConsequence.consequence}
+            />
           ) : null}
 
-          <div className="bg-panel-soft mt-5 rounded-card p-5 sm:p-7">
-            <p className="text-xs font-bold tracking-[0.16em] text-ink/70 uppercase">
-              Adegan {stepNumber}
+          {/* Kotak deskripsi memanjang di bawah maskot */}
+          <div className="mt-5 rounded-card border-2 border-ink bg-surface p-5 sm:p-6">
+            <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
+              Situasi saat ini
             </p>
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="text-title mt-1 font-extrabold text-ink outline-none sm:text-4xl"
+              className="mt-1 text-xl font-extrabold tracking-tight text-ink outline-none sm:text-2xl"
             >
               {scene.title}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
               {scene.content}
             </p>
           </div>
 
-          <div className="sm:px-1">
+          <div>
             <SceneForm
               key={`${attempt.id}:${scene.id}`}
               choices={choices}
+              onReasonReadyChange={setIsReasonReady}
               onSubmit={handleSubmitAnswer}
               onReload={handleReload}
             />
@@ -347,7 +371,7 @@ function PlayerLoading() {
       aria-live="polite"
       className="mx-auto grid w-full max-w-2xl place-items-center px-4 py-20 sm:px-6"
     >
-      <div className="rounded-panel border border-white/70 bg-surface/85 px-8 py-10 text-center shadow-card backdrop-blur">
+      <div className="rounded-panel border-2 border-ink bg-surface px-8 py-10 text-center shadow-card">
         <span
           aria-hidden="true"
           className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
@@ -367,8 +391,8 @@ interface PlayerMessageProps {
 function PlayerMessage({ title, description, children }: PlayerMessageProps) {
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-14 sm:px-6 sm:py-20">
-      <div className="rounded-panel border border-white/70 bg-surface/90 p-7 text-center shadow-card backdrop-blur sm:p-10">
-        <span className="bg-panel-soft inline-flex rounded-full border border-white/60 px-4 py-1.5 text-xs font-extrabold text-ink">
+      <div className="rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card sm:p-10">
+        <span className="inline-flex rounded-lg border-2 border-ink bg-peach px-4 py-1.5 text-xs font-extrabold text-ink">
           ThinkTrail
         </span>
         <h1 className="text-title mt-4 font-extrabold text-ink sm:text-4xl">{title}</h1>

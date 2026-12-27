@@ -18,44 +18,40 @@ export function HeroPreview() {
 
   return (
     <div className="relative">
-      <div
-        aria-hidden="true"
-        className="bg-action absolute -top-5 -right-3 h-28 w-28 rounded-full opacity-40 blur-2xl sm:-right-6 sm:h-36 sm:w-36"
-      />
-      <article className="relative rounded-panel border border-white/70 bg-surface/90 p-4 shadow-card backdrop-blur sm:p-6">
+      <article className="relative rounded-panel border-2 border-ink bg-surface p-4 shadow-card sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary">
+          <span className="inline-flex items-center rounded-lg border-2 border-ink bg-peach px-3 py-1 text-xs font-extrabold text-ink">
             Pratinjau kasus
           </span>
-          <span className="text-xs font-bold text-ink-muted">
+          <span className="text-xs font-extrabold text-ink-muted">
             {featuredCase.title} · Langkah 1
           </span>
         </div>
 
-        <div className="bg-panel-soft mt-3 rounded-card p-5 sm:p-6">
-          <p className="text-xs font-bold tracking-[0.16em] text-ink/70 uppercase">
+        <div className="mt-3 rounded-card border-2 border-ink bg-surface p-4 sm:p-5">
+          <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
             Adegan 1
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
+          <h2 className="mt-1 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
             {scene.title}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
+          <p className="mt-2 text-xs leading-relaxed text-ink-soft sm:text-sm">
             {scene.content}
           </p>
         </div>
 
-        <p className="mt-5 px-1 text-xs font-bold tracking-[0.16em] text-ink-muted uppercase">
+        <p className="mt-5 px-1 text-xs font-extrabold tracking-[0.16em] text-ink-muted uppercase">
           Pilihan yang tersedia
         </p>
         <ul className="mt-3 space-y-2.5">
           {scene.choices.map((choice, index) => (
             <li
               key={choice.id}
-              className="flex items-start gap-3 rounded-2xl border border-line bg-white px-4 py-3"
+              className="flex items-start gap-3 rounded-xl border-2 border-ink bg-canvas px-4 py-3"
             >
               <span
                 aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary-soft text-sm font-extrabold text-primary"
+                className="grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink bg-primary-soft text-sm font-extrabold text-ink"
               >
                 {CHOICE_LETTERS[index] ?? index + 1}
               </span>
@@ -71,7 +67,7 @@ export function HeroPreview() {
           ))}
         </ul>
 
-        <p className="mt-4 flex items-start gap-2 px-1 text-xs leading-relaxed text-ink-muted">
+        <p className="mt-4 flex items-start gap-2 px-1 text-xs leading-relaxed font-semibold text-ink-muted">
           <InfoIcon className="mt-0.5 size-4 text-primary" />
           Ini hanya pratinjau. Saat bermain, kamu memilih satu tindakan lalu menuliskan alasanmu.
         </p>

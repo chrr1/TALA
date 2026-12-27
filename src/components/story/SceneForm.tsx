@@ -10,13 +10,19 @@ const CHOICE_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 interface SceneFormProps {
   choices: Choice[];
+  onReasonReadyChange?: (ready: boolean) => void;
   onSubmit: (choiceId: string, reason: string) => Promise<void>;
   onReload: () => void;
 }
 
 const CHOICE_ERROR = 'Pilih salah satu tindakan sebelum mengirim keputusan.';
 
-export function SceneForm({ choices, onSubmit, onReload }: SceneFormProps) {
+export function SceneForm({
+  choices,
+  onReasonReadyChange,
+  onSubmit,
+  onReload,
+}: SceneFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
 
@@ -118,8 +124,12 @@ export function SceneForm({ choices, onSubmit, onReload }: SceneFormProps) {
           placeholder="Contoh: Aku memilih ini karena aku ingin tahu dulu apakah tuduhan dalam video itu benar…"
           aria-invalid={reasonError ? true : undefined}
           aria-describedby={`reason-hint reason-count${reasonError ? ' reason-error' : ''}`}
-          onChange={(event) => setReason(event.target.value)}
-          className="rounded-field text-ink placeholder:text-ink-muted/70 shadow-soft focus:ring-primary/15 aria-invalid:border-danger aria-invalid:ring-danger/15 mt-3 min-h-32 w-full resize-y border border-line bg-white px-4 py-3.5 text-base leading-relaxed transition focus:border-primary focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+          onChange={(event) => {
+            const nextValue = event.target.value;
+            setReason(nextValue);
+            onReasonReadyChange?.(validateReason(nextValue).valid);
+          }}
+          className="rounded-field text-ink placeholder:text-ink-muted/70 shadow-soft focus:ring-primary/20 aria-invalid:border-danger aria-invalid:ring-danger/20 mt-3 min-h-32 w-full resize-y border-2 border-ink bg-white px-4 py-3.5 text-base leading-relaxed transition focus:border-primary focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
         />
         <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <p id="reason-count" className="order-1 text-xs font-bold tabular-nums sm:order-2">

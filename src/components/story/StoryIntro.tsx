@@ -1,5 +1,6 @@
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '@/components/ui/icons';
+import { Mascot } from '@/components/ui/Mascot';
 import type { Case } from '@/types/models';
 
 const RULES = [
@@ -25,20 +26,27 @@ export function StoryIntro({ storyCase, isStarting, startError, onStart }: Story
         </ButtonLink>
       </div>
 
-      <article className="rounded-panel border border-white/70 bg-surface/90 p-4 shadow-card backdrop-blur sm:p-7">
-        <div className="bg-panel-soft rounded-card p-5 sm:p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex rounded-full border border-white/70 bg-white/75 px-3 py-1 text-xs font-extrabold text-ink">
-              {storyCase.category}
-            </span>
-            <span className="text-xs font-bold text-ink/60">
-              {storyCase.scenes.length} adegan · {storyCase.endings.length} kemungkinan akhir
-            </span>
+      <article className="rounded-panel border-2 border-ink bg-surface p-4 shadow-card sm:p-7">
+        <div className="flex flex-col gap-4 rounded-card border-2 border-ink bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex rounded-lg border-2 border-ink bg-peach px-3 py-1 text-xs font-extrabold text-ink">
+                {storyCase.category}
+              </span>
+              <span className="text-xs font-extrabold text-ink/75">
+                {storyCase.scenes.length} adegan · {storyCase.endings.length} kemungkinan akhir
+              </span>
+            </div>
+            <h1 className="mt-3 text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+              {storyCase.title}
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
+              {storyCase.description}
+            </p>
           </div>
-          <h1 className="text-title mt-4 font-extrabold text-ink sm:text-4xl">{storyCase.title}</h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">
-            {storyCase.description}
-          </p>
+          <div className="hidden shrink-0 rounded-card border-2 border-ink bg-surface p-3 shadow-soft sm:block">
+            <Mascot mood="idle" size="md" className="animate-float" />
+          </div>
         </div>
 
         <section className="mt-6 px-1 sm:px-2" aria-labelledby="aturan-heading">

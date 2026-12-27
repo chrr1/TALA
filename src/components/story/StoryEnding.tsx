@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, RefreshIcon } from '@/components/ui/icons';
+import { Mascot } from '@/components/ui/Mascot';
 import type { Case, Ending } from '@/types/models';
 
 interface StoryEndingProps {
@@ -27,35 +28,42 @@ export function StoryEnding({
           <ArrowLeftIcon className="size-4" />
           Beranda
         </ButtonLink>
-        <span className="bg-panel-soft shadow-soft inline-flex items-center rounded-full border border-white/70 px-4 py-1.5 text-xs font-extrabold text-ink">
+        <span className="inline-flex items-center rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft">
           Cerita selesai
         </span>
       </div>
 
-      <article className="rounded-panel border border-white/70 bg-surface/90 p-4 shadow-card backdrop-blur sm:p-7">
-        <p className="px-1 text-xs font-bold tracking-[0.18em] text-primary uppercase sm:px-2">
+      <article className="rounded-panel border-2 border-ink bg-surface p-4 shadow-card sm:p-7">
+        <p className="px-1 text-xs font-extrabold tracking-[0.18em] text-primary uppercase sm:px-2">
           {storyCase.title}
         </p>
 
-        <div className="bg-panel-soft mt-3 rounded-card p-5 sm:p-8">
-          <p className="text-xs font-bold tracking-[0.16em] text-ink/70 uppercase">
-            Akhir cerita · satu dari {storyCase.endings.length} kemungkinan
-          </p>
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-title mt-1 font-extrabold text-ink outline-none sm:text-4xl"
-          >
-            {ending.title}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+        <div className="mt-3 rounded-card border-2 border-ink bg-surface p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
+                Akhir cerita · satu dari {storyCase.endings.length} kemungkinan
+              </p>
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="mt-1 text-xl font-extrabold tracking-tight text-ink outline-none sm:text-2xl"
+              >
+                {ending.title}
+              </h1>
+            </div>
+            <div className="hidden shrink-0 rounded-xl border-2 border-ink bg-surface p-2 shadow-soft sm:block">
+              <Mascot mood="encouraging" size="sm" className="animate-float size-14" />
+            </div>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
             {ending.content}
           </p>
         </div>
 
         <section
           aria-labelledby="reflection-heading"
-          className="border-line bg-primary-soft/70 mt-5 rounded-card border p-5 sm:p-6"
+          className="mt-5 rounded-card border-2 border-ink bg-peach/55 p-5 shadow-soft sm:p-6"
         >
           <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
             Pertanyaan renungan

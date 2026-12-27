@@ -34,11 +34,11 @@ export function ChoiceOption({
     <label
       htmlFor={inputId}
       className={cn(
-        'group relative flex items-start gap-3.5 rounded-2xl border-2 p-4 shadow-soft transition duration-200 ease-soft sm:gap-4 sm:p-5',
+        'group relative flex items-start gap-3.5 rounded-xl border-2 border-ink p-4 shadow-soft transition duration-150 ease-soft sm:gap-4 sm:p-5',
         'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
         checked
-          ? 'border-primary bg-primary-soft/70 shadow-card'
-          : 'border-transparent bg-white hover:border-periwinkle/80 hover:shadow-card',
+          ? 'bg-peach shadow-card -translate-y-0.5'
+          : 'bg-surface hover:bg-peach/25 hover:-translate-y-0.5',
         disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
       )}
     >
@@ -56,8 +56,8 @@ export function ChoiceOption({
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold transition-colors duration-200',
-          checked ? 'bg-primary text-white' : 'bg-primary-soft text-primary',
+          'grid size-9 shrink-0 place-items-center rounded-lg border-2 border-ink text-sm font-extrabold transition-colors duration-150',
+          checked ? 'bg-primary text-white' : 'bg-primary-soft text-ink',
         )}
       >
         {letter}
@@ -73,10 +73,10 @@ export function ChoiceOption({
       <span
         aria-hidden="true"
         className={cn(
-          'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200',
+          'mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border-2 border-ink transition-colors duration-150',
           checked
-            ? 'border-primary bg-primary text-white'
-            : 'border-ink-muted/50 bg-white text-transparent',
+            ? 'bg-primary text-white'
+            : 'bg-surface text-transparent',
         )}
       >
         <CheckIcon className="size-3.5" />

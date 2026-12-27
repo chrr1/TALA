@@ -1,13 +1,17 @@
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { ButtonLink } from '@/components/ui/Button';
+import { Mascot } from '@/components/ui/Mascot';
 import { ArrowRightIcon } from '@/components/ui/icons';
 
 export function NotFoundPage() {
   return (
     <SiteLayout>
       <div className="mx-auto w-full max-w-xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="rounded-panel border border-white/70 bg-surface/90 p-8 text-center shadow-card backdrop-blur sm:p-12">
-          <span className="bg-panel-soft inline-flex items-center rounded-full border border-white/60 px-4 py-1.5 text-sm font-extrabold tracking-wide text-ink">
+        <div className="rounded-panel border-2 border-ink bg-surface p-8 text-center shadow-card sm:p-12">
+          <div className="mx-auto mb-4 grid size-24 place-items-center rounded-card border-2 border-ink bg-blush shadow-soft">
+            <Mascot mood="lost" size="md" className="animate-float" />
+          </div>
+          <span className="inline-flex items-center rounded-lg border-2 border-ink bg-peach px-3.5 py-1 text-sm font-extrabold tracking-wide text-ink">
             404
           </span>
           <h1 className="text-title mt-5 font-extrabold text-ink sm:text-4xl">

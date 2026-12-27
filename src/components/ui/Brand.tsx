@@ -7,7 +7,7 @@ export function BrandMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'bg-action text-ink shadow-button inline-grid size-9 place-items-center rounded-[0.85rem] border border-white/50',
+        'bg-action text-ink shadow-soft inline-grid size-9 place-items-center rounded-xl border-2 border-ink',
         className,
       )}
     >

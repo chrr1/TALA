@@ -5,6 +5,7 @@ import { HeroPreview } from '@/components/home/HeroPreview';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { AlertIcon, ArrowRightIcon, CheckIcon, RefreshIcon } from '@/components/ui/icons';
+import { InteractiveMascot } from '@/components/ui/Mascot';
 import { CASES } from '@/content/cases';
 import { getErrorMessage } from '@/data/repository';
 import { useRepository } from '@/state/repositoryContext';
@@ -77,21 +78,24 @@ export function HomePage() {
       <section className="relative">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-8 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-12 lg:pt-16 lg:pb-16">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-surface/85 px-4 py-1.5 text-xs font-bold text-ink-soft shadow-soft sm:text-sm">
-              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft sm:text-sm">
+              <span className="size-2 rounded-xs bg-primary" aria-hidden="true" />
               Latihan berpikir kritis untuk SMP &amp; SMA
             </p>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl sm:tracking-[-0.035em] lg:text-6xl">
+            <h1 className="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl lg:text-5xl">
               Setiap pilihan punya alasan.{' '}
-              <span className="from-primary via-[#9c4a26] to-[#8f2a55] bg-linear-to-r bg-clip-text text-transparent">
+              <span className="inline-block rounded-xl border-2 border-ink bg-peach px-3 py-0.5 text-ink shadow-soft">
                 Latih caramu berpikir.
               </span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
               ThinkTrail mengajakmu masuk ke cerita bercabang yang dekat dengan kehidupan
               sehari-hari. Di setiap persimpangan, pilih satu tindakan, tulis alasanmu, lalu lihat
               ke mana keputusanmu membawamu.
             </p>
+            <div className="mt-6">
+              <InteractiveMascot />
+            </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <ButtonLink
                 to="/main/sungai-hitam-di-desa-kami"
@@ -139,11 +143,11 @@ export function HomePage() {
             </p>
             <h2
               id="cara-kerja-heading"
-              className="text-title mt-2 font-extrabold text-ink sm:text-4xl"
+              className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
             >
               Tiga langkah, satu kebiasaan berpikir
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-base">
               ThinkTrail tidak mencari jawaban yang paling benar. Yang dilatih adalah kebiasaan
               mempertimbangkan bukti, pilihan lain, dan akibat sebelum memutuskan.
             </p>
@@ -152,9 +156,9 @@ export function HomePage() {
             {STEPS.map((step, index) => (
               <li
                 key={step.title}
-                className="flex flex-col rounded-card border border-white/70 bg-surface/85 p-6 shadow-soft"
+                className="flex flex-col rounded-card border-2 border-ink bg-surface p-6 shadow-soft"
               >
-                <span className="bg-action inline-grid size-10 shrink-0 place-items-center rounded-2xl border border-white/50 text-base font-extrabold text-ink shadow-button">
+                <span className="bg-action inline-grid size-10 shrink-0 place-items-center rounded-xl border-2 border-ink text-base font-extrabold text-ink shadow-soft">
                   {index + 1}
                 </span>
                 <h3 className="mt-4 text-lg font-extrabold tracking-tight text-ink">
@@ -180,11 +184,11 @@ export function HomePage() {
             </p>
             <h2
               id="kasus-heading"
-              className="text-title mt-2 font-extrabold text-ink sm:text-4xl"
+              className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
             >
               Pilih cerita yang ingin kamu jelajahi
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-base">
               Setiap kasus punya persimpangan dan kemungkinan akhir yang berbeda. Mulai dari mana
               saja, lalu coba bandingkan keputusanmu di jalur yang lain.
             </p>

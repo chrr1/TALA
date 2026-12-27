@@ -3,9 +3,9 @@ import { ArrowRightIcon } from '@/components/ui/icons';
 import type { Case } from '@/types/models';
 
 const COVER_TONES = [
-  'bg-[linear-gradient(135deg,#c6d9f6_0%,#d9d2f7_52%,#f9d5e2_100%)]',
-  'bg-[linear-gradient(135deg,#f9d5e2_0%,#f9c39a_100%)]',
-  'bg-[linear-gradient(135deg,#d9d2f7_0%,#c6d9f6_48%,#f9c39a_100%)]',
+  'bg-surface',
+  'bg-peach',
+  'bg-lavender',
 ];
 
 interface CaseCardProps {
@@ -18,40 +18,36 @@ export function CaseCard({ storyCase, index }: CaseCardProps) {
   const caseNumber = String(index + 1).padStart(2, '0');
 
   return (
-    <article className="flex h-full flex-col rounded-card border border-white/80 bg-surface/90 p-2 shadow-card backdrop-blur">
-      <div className={`relative overflow-hidden rounded-[1.15rem] p-5 ${tone}`}>
+    <article className="flex h-full flex-col rounded-card border-2 border-ink bg-surface p-2.5 shadow-card">
+      <div className={`relative overflow-hidden rounded-xl border-2 border-ink p-5 ${tone}`}>
         <div
           aria-hidden="true"
-          className="absolute -top-10 -right-8 size-28 rounded-full border-[14px] border-white/30"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-12 -left-6 size-24 rounded-full bg-white/20"
+          className="absolute -top-6 -right-6 size-20 rounded-xl border-2 border-ink/20 bg-white/30 rotate-12"
         />
         <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center rounded-full border border-white/70 bg-white/70 px-3 py-1 text-xs font-extrabold text-ink">
+            <span className="inline-flex items-center rounded-lg border-2 border-ink bg-surface px-2.5 py-1 text-xs font-extrabold text-ink">
               {storyCase.category}
             </span>
-            <span className="text-xs font-extrabold tracking-[0.16em] text-ink/60">
+            <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-extrabold tracking-[0.14em] text-white">
               KASUS {caseNumber}
             </span>
           </div>
-          <h3 className="mt-6 text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+          <h3 className="mt-4 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
             {storyCase.title}
           </h3>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-3 pt-5 pb-3">
-        <p className="text-sm leading-relaxed text-ink-soft">{storyCase.description}</p>
+      <div className="flex flex-1 flex-col px-2.5 pt-4 pb-2.5">
+        <p className="text-xs leading-relaxed text-ink-soft sm:text-sm">{storyCase.description}</p>
 
-        <dl className="mt-5 flex flex-wrap gap-2 text-xs font-bold text-ink-soft">
-          <div className="rounded-full border border-line bg-canvas px-3 py-1.5">
+        <dl className="mt-5 flex flex-wrap gap-2 text-xs font-bold text-ink">
+          <div className="rounded-lg border-2 border-ink bg-canvas px-3 py-1">
             <dt className="inline">Adegan: </dt>
             <dd className="inline">{storyCase.scenes.length}</dd>
           </div>
-          <div className="rounded-full border border-line bg-canvas px-3 py-1.5">
+          <div className="rounded-lg border-2 border-ink bg-canvas px-3 py-1">
             <dt className="inline">Kemungkinan akhir: </dt>
             <dd className="inline">{storyCase.endings.length}</dd>
           </div>
