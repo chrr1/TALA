@@ -1,0 +1,244 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
+import { CaseCard } from '@/components/home/CaseCard';
+import { HeroPreview } from '@/components/home/HeroPreview';
+import { SiteLayout } from '@/components/layout/SiteLayout';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { AlertIcon, ArrowRightIcon, CheckIcon, RefreshIcon } from '@/components/ui/icons';
+import { CASES } from '@/content/cases';
+import { getErrorMessage } from '@/data/repository';
+import { useRepository } from '@/state/repositoryContext';
+import type { Case } from '@/types/models';
+
+type CasesState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; cases: Case[] };
+
+const HERO_HIGHLIGHTS = [
+  `${CASES.length} kasus cerita`,
+  'Tanpa jawaban benar-salah',
+  'Progres tersimpan otomatis',
+];
+
+const STEPS = [
+  {
+    title: 'Masuk ke dalam cerita',
+    body: 'Setiap kasus berangkat dari situasi yang dekat dengan sekolah dan rumah. Baca narasinya, kenali tokohnya, lalu bayangkan kamu ada di posisi itu.',
+  },
+  {
+    title: 'Pilih satu tindakan dan beri alasan',
+    body: 'Di setiap persimpangan ada beberapa pilihan. Ambil satu, lalu tulis alasanmu minimal 20 karakter. Pilihan yang sudah dikirim tidak bisa diubah di permainan yang sama.',
+  },
+  {
+    title: 'Lihat ke mana keputusanmu membawa',
+    body: 'Pilihanmu mengantar ke adegan berikutnya sampai cerita berakhir. Setiap akhir mengajakmu merenungkan apa yang akan kamu lakukan jika mengalaminya sendiri.',
+  },
+];
+
+export function HomePage() {
+  const repository = useRepository();
+  const location = useLocation();
+  const [casesState, setCasesState] = useState<CasesState>({ status: 'loading' });
+  const [reloadToken, setReloadToken] = useState(0);
+
+  // Gulir ke bagian tertentu saat tautan beranda memakai hash (mis. /#kasus).
+  useEffect(() => {
+    if (!location.hash) return;
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [location.hash, location.key]);
+
+  useEffect(() => {
+    let active = true;
+    repository
+      .listCases()
+      .then((cases) => {
+        if (active) setCasesState({ status: 'ready', cases });
+      })
+      .catch((error: unknown) => {
+        if (active) setCasesState({ status: 'error', message: getErrorMessage(error) });
+      });
+    return () => {
+      active = false;
+    };
+  }, [repository, reloadToken]);
+
+  const handleRetry = () => {
+    setCasesState({ status: 'loading' });
+    setReloadToken((token) => token + 1);
+  };
+
+  return (
+    <SiteLayout>
+      {/* Hero */}
+      <section className="relative">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-8 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-12 lg:pt-16 lg:pb-16">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-surface/85 px-4 py-1.5 text-xs font-bold text-ink-soft shadow-soft sm:text-sm">
+              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              Latihan berpikir kritis untuk SMP &amp; SMA
+            </p>
+            <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl sm:tracking-[-0.035em] lg:text-6xl">
+              Setiap pilihan punya alasan.{' '}
+              <span className="from-primary via-[#9c4a26] to-[#8f2a55] bg-linear-to-r bg-clip-text text-transparent">
+                Latih caramu berpikir.
+              </span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
+              ThinkTrail mengajakmu masuk ke cerita bercabang yang dekat dengan kehidupan
+              sehari-hari. Di setiap persimpangan, pilih satu tindakan, tulis alasanmu, lalu lihat
+              ke mana keputusanmu membawamu.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <ButtonLink
+                to="/main/sungai-hitam-di-desa-kami"
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                Mulai cerita utama
+                <ArrowRightIcon className="size-5" />
+              </ButtonLink>
+              <ButtonLink
+                to="/#cara-kerja"
+                variant="secondary"
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                Kenali cara kerjanya
+              </ButtonLink>
+            </div>
+            <ul className="mt-7 flex flex-col gap-2 text-sm font-semibold text-ink-soft sm:flex-row sm:flex-wrap sm:gap-x-5">
+              {HERO_HIGHLIGHTS.map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+                    <CheckIcon className="size-3.5" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <HeroPreview />
+        </div>
+      </section>
+
+      {/* Cara kerja */}
+      <section
+        id="cara-kerja"
+        aria-labelledby="cara-kerja-heading"
+        className="scroll-mt-24 py-12 sm:py-16"
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
+              Cara kerja
+            </p>
+            <h2
+              id="cara-kerja-heading"
+              className="text-title mt-2 font-extrabold text-ink sm:text-4xl"
+            >
+              Tiga langkah, satu kebiasaan berpikir
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">
+              ThinkTrail tidak mencari jawaban yang paling benar. Yang dilatih adalah kebiasaan
+              mempertimbangkan bukti, pilihan lain, dan akibat sebelum memutuskan.
+            </p>
+          </div>
+          <ol className="mt-8 grid gap-5 md:grid-cols-3">
+            {STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className="flex flex-col rounded-card border border-white/70 bg-surface/85 p-6 shadow-soft"
+              >
+                <span className="bg-action inline-grid size-10 shrink-0 place-items-center rounded-2xl border border-white/50 text-base font-extrabold text-ink shadow-button">
+                  {index + 1}
+                </span>
+                <h3 className="mt-4 text-lg font-extrabold tracking-tight text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Daftar kasus */}
+      <section
+        id="kasus"
+        aria-labelledby="kasus-heading"
+        className="scroll-mt-24 py-12 sm:py-16"
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
+              Daftar kasus
+            </p>
+            <h2
+              id="kasus-heading"
+              className="text-title mt-2 font-extrabold text-ink sm:text-4xl"
+            >
+              Pilih cerita yang ingin kamu jelajahi
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">
+              Setiap kasus punya persimpangan dan kemungkinan akhir yang berbeda. Mulai dari mana
+              saja, lalu coba bandingkan keputusanmu di jalur yang lain.
+            </p>
+          </div>
+
+          <div className="mt-8" aria-busy={casesState.status === 'loading'}>
+            {casesState.status === 'loading' ? (
+              <div
+                role="status"
+                className="rounded-card border border-white/70 bg-surface/85 px-6 py-12 text-center shadow-soft"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
+                />
+                <p className="mt-4 text-sm font-semibold text-ink-soft">
+                  Memuat daftar kasus…
+                </p>
+              </div>
+            ) : null}
+
+            {casesState.status === 'error' ? (
+              <div className="rounded-card border border-danger/20 bg-danger-soft px-6 py-10 text-center shadow-soft">
+                <AlertIcon className="mx-auto size-8 text-danger" />
+                <p role="alert" className="mx-auto mt-3 max-w-md font-bold text-danger">
+                  {casesState.message}
+                </p>
+                <Button variant="secondary" className="mt-5" onClick={handleRetry}>
+                  <RefreshIcon className="size-4" />
+                  Coba lagi
+                </Button>
+              </div>
+            ) : null}
+
+            {casesState.status === 'ready' && casesState.cases.length === 0 ? (
+              <div className="rounded-card border border-white/70 bg-surface/85 px-6 py-12 text-center shadow-soft">
+                <p className="font-semibold text-ink-soft">
+                  Belum ada kasus yang bisa dimainkan saat ini. Silakan kembali lagi nanti.
+                </p>
+              </div>
+            ) : null}
+
+            {casesState.status === 'ready' && casesState.cases.length > 0 ? (
+              <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {casesState.cases.map((storyCase, index) => (
+                  <li key={storyCase.id}>
+                    <CaseCard storyCase={storyCase} index={index} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    </SiteLayout>
+  );
+}

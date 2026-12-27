@@ -1,0 +1,33 @@
+import { Link } from 'react-router';
+import { Brand } from '@/components/ui/Brand';
+import { buttonClassName } from '@/components/ui/buttonStyles';
+import { cn } from '@/lib/cn';
+
+const navLinkClass =
+  'min-h-11 items-center rounded-full px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-white/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-3';
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-30 border-b border-white/60 bg-canvas/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-[4.5rem] sm:px-6">
+        <Brand />
+        <nav aria-label="Navigasi utama" className="flex items-center gap-0.5 sm:gap-2">
+          <Link
+            to="/#cara-kerja"
+            className={cn(navLinkClass, 'hidden min-[400px]:inline-flex')}
+          >
+            Cara kerja
+          </Link>
+          <Link to="/#kasus" className={cn(navLinkClass, 'inline-flex')}>
+            Kasus
+          </Link>
+          <span className="ml-1 hidden md:block">
+            <Link to="/#kasus" className={buttonClassName({ size: 'sm' })}>
+              Mulai belajar
+            </Link>
+          </span>
+        </nav>
+      </div>
+    </header>
+  );
+}
