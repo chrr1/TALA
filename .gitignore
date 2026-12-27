@@ -1,0 +1,28 @@
+# Dependensi
+node_modules
+
+# Hasil build
+dist
+dist-ssr
+coverage
+
+# Variabel lingkungan (jangan pernah commit isi .env)
+.env
+.env.local
+.env.*.local
+
+# Log
+*.log
+npm-debug.log*
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
