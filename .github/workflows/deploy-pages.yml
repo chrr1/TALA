@@ -1,0 +1,65 @@
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Periksa dan bangun situs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositori
+        uses: actions/checkout@v7
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Periksa lint
+        run: npm run lint
+
+      - name: Jalankan test
+        run: npm test
+
+      - name: Bangun untuk GitHub Pages
+        run: npm run build
+
+      # GitHub Pages menyajikan 404.html untuk alamat yang tidak punya berkas
+      # fisik. Menyalin index.html ke sana membuat tautan langsung dan refresh
+      # di rute dalam seperti /thinktrail/main/sungai-hitam-di-desa-kami tetap
+      # dibuka oleh React Router.
+      - name: Siapkan fallback SPA
+        run: cp dist/index.html dist/404.html
+
+      - name: Unggah artefak GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy ke GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
