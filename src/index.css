@@ -1,1 +1,129 @@
 @import "tailwindcss";
+
+/*
+ * Design token ThinkTrail — diekstrak dari gaya gambar referensi
+ * (palet pastel pink–peach–lavender, kartu putih membulat besar,
+ * heading geometris tebal, tombol gradien). Logo, ilustrasi, dan teks
+ * referensi tidak disalin. Kontras teks sudah dicek untuk WCAG AA.
+ */
+@theme {
+  --font-sans:
+    "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Warna dasar teks & permukaan */
+  --color-ink: #201a2f;
+  --color-ink-soft: #554e6a;
+  --color-ink-muted: #675f7c;
+  --color-canvas: #fdf6f3;
+  --color-surface: #ffffff;
+  --color-line: #efe6f0;
+
+  /* Palet pastel dari referensi */
+  --color-blush: #f9d5e2;
+  --color-peach: #f9c39a;
+  --color-apricot: #f6a96b;
+  --color-lavender: #d9d2f7;
+  --color-periwinkle: #8f96e6;
+  --color-sky: #c6d9f6;
+  --color-rose: #e594ad;
+
+  /* Aksen & status (kontras >= 4,5:1 di atas putih) */
+  --color-primary: #4f46b8;
+  --color-primary-soft: #eceafc;
+  --color-focus: #3f38a8;
+  --color-danger: #a51d4b;
+  --color-danger-soft: #fde9ef;
+
+  /* Radius komponen */
+  --radius-field: 1rem;
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
+
+  /* Bayangan lembut */
+  --shadow-card: 0 24px 60px -32px rgb(70 38 91 / 0.35);
+  --shadow-soft: 0 12px 30px -18px rgb(70 38 91 / 0.28);
+  --shadow-button: 0 14px 28px -14px rgb(105 76 170 / 0.45);
+
+  /* Skala tipografi judul */
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.02em;
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.035em;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --gradient-page:
+    radial-gradient(56rem 40rem at 108% -8%, rgb(217 210 247 / 0.95), transparent 62%),
+    radial-gradient(42rem 30rem at -12% 18%, rgb(249 213 226 / 0.95), transparent 60%),
+    radial-gradient(48rem 36rem at 50% 112%, rgb(249 195 154 / 0.7), transparent 65%),
+    linear-gradient(180deg, #fdf4f1 0%, #fbf1f6 48%, #f7f0fb 100%);
+  --gradient-panel: linear-gradient(135deg, #c6d9f6 0%, #f9c39a 52%, #f9d5e2 100%);
+  --gradient-action: linear-gradient(100deg, #8f96e6 0%, #eba774 55%, #e391ac 100%);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-blush);
+    color: var(--color-ink);
+  }
+}
+
+@utility bg-page {
+  background-color: var(--color-canvas);
+  background-image: var(--gradient-page);
+  background-attachment: fixed;
+}
+
+@utility bg-panel-soft {
+  background-image: var(--gradient-panel);
+}
+
+@utility bg-action {
+  background-image: var(--gradient-action);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-rise {
+  animation: rise-in 0.45s var(--ease-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
