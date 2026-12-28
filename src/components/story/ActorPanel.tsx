@@ -1,4 +1,4 @@
-import { CharacterAvatar } from '@/components/story/ChatMessages';
+import { CharacterAvatar, TypingDots } from '@/components/story/ChatMessages';
 import { type MascotMood } from '@/components/ui/Mascot';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { cn } from '@/lib/cn';
@@ -7,6 +7,7 @@ interface ActorPanelProps {
   speakerName?: string;
   talaMood?: MascotMood;
   talaStatus: string;
+  talaTyping?: boolean;
   userStatus: string;
   activeActor: 'tala' | 'user';
   className?: string;
@@ -20,6 +21,7 @@ export function ActorPanel({
   speakerName,
   talaMood = 'idle',
   talaStatus,
+  talaTyping = false,
   userStatus,
   activeActor,
   className,
@@ -44,8 +46,8 @@ export function ActorPanel({
       <ul className="mt-2.5 grid grid-cols-2 gap-2.5 lg:mt-4 lg:grid-cols-1 lg:gap-4">
         <li
           className={cn(
-            'flex items-center gap-2.5 rounded-card border-2 border-ink p-2.5 shadow-soft transition-colors duration-200 lg:flex-col lg:gap-3.5 lg:p-5 lg:text-center',
-            talaActive ? 'bg-peach/35' : 'bg-canvas',
+            'flex items-center gap-2.5 rounded-card border-2 border-ink p-2.5 shadow-soft transition-all duration-200 lg:flex-col lg:gap-3.5 lg:p-5 lg:text-center',
+            talaActive ? 'bg-peach/35 -translate-y-0.5' : 'bg-canvas opacity-90',
           )}
         >
           <CharacterAvatar name={currentSpeaker} mood={talaMood} size="lg" />
@@ -61,19 +63,20 @@ export function ActorPanel({
             </p>
             <p
               className={cn(
-                'mt-2.5 hidden rounded-lg border-2 border-ink/15 bg-surface/80 px-3 py-2 text-xs leading-snug font-bold lg:block',
+                'mt-2.5 hidden items-center justify-center gap-2 rounded-lg border-2 border-ink/15 bg-surface/80 px-3 py-2 text-xs leading-snug font-bold lg:flex',
                 talaActive ? 'text-primary' : 'text-ink-soft',
               )}
             >
-              {talaStatus}
+              {talaTyping ? <TypingDots className="gap-0.5 [&>span]:size-1.5" /> : null}
+              <span>{talaStatus}</span>
             </p>
           </div>
         </li>
 
         <li
           className={cn(
-            'flex items-center gap-2.5 rounded-card border-2 border-ink p-2.5 shadow-soft transition-colors duration-200 lg:flex-col lg:gap-3.5 lg:p-5 lg:text-center',
-            userActive ? 'bg-sky/55' : 'bg-canvas',
+            'flex items-center gap-2.5 rounded-card border-2 border-ink p-2.5 shadow-soft transition-all duration-200 lg:flex-col lg:gap-3.5 lg:p-5 lg:text-center',
+            userActive ? 'bg-sky/55 -translate-y-0.5' : 'bg-canvas opacity-90',
           )}
         >
           <div

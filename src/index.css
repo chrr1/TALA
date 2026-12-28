@@ -84,6 +84,12 @@
   background-color: var(--color-canvas);
 }
 
+@utility bg-chat-dots {
+  background-color: #fafaf9;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.1) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
 @utility bg-panel-soft {
   background-image: var(--gradient-panel);
 }
@@ -155,6 +161,288 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: tala-blink 4s ease-in-out infinite;
+}
+
+@keyframes chat-pop-left {
+  0% {
+    opacity: 0;
+    transform: translate(-10px, 10px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(1px, -1px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes chat-pop-right {
+  0% {
+    opacity: 0;
+    transform: translate(10px, 10px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-1px, -1px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes chat-badge-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 0.7;
+  }
+}
+
+@keyframes pixel-sparkle {
+  0%,
+  100% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes wave-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(8px, -18px) scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes sway-soft {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes zzz-float {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(10px, -20px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes reaction-pop {
+  0% {
+    transform: scale(0.4) translateY(4px);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.18) translateY(-1px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes avatar-pop {
+  0% {
+    transform: scale(0.72) translateY(6px);
+  }
+  60% {
+    transform: scale(1.1) translateY(-3px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-12px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(72px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes scene-tap {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.97) translateY(1px);
+  }
+  70% {
+    transform: scale(1.015) translateY(-2px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes talking-bob {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-7px) scaleY(1.03);
+  }
+}
+
+@keyframes stage-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px) translateY(10px) scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(3px) translateY(-3px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@utility animate-chat-left {
+  animation: chat-pop-left 0.34s var(--ease-soft) both;
+}
+
+@utility animate-chat-right {
+  animation: chat-pop-right 0.32s var(--ease-soft) both;
+}
+
+@utility animate-chat-badge {
+  animation: chat-badge-in 0.35s var(--ease-soft) both;
+}
+
+@utility animate-typing-dot {
+  animation: typing-bounce 1.05s ease-in-out infinite;
+}
+
+@utility animate-status-pulse {
+  animation: status-pulse 1.8s ease-in-out infinite;
+}
+
+@utility animate-pixel-sparkle {
+  animation: pixel-sparkle 1.9s ease-in-out infinite;
+}
+
+@utility animate-wave-drift {
+  animation: wave-drift 3.8s ease-in-out infinite;
+}
+
+@utility animate-smoke-rise {
+  animation: smoke-rise 2.6s ease-out infinite;
+}
+
+@utility animate-sway-soft {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sway-soft 3.1s ease-in-out infinite;
+}
+
+@utility animate-zzz-float {
+  animation: zzz-float 2.4s ease-out infinite;
+}
+
+@utility animate-reaction-pop {
+  animation: reaction-pop 0.28s var(--ease-soft) both;
+}
+
+@utility animate-avatar-pop {
+  animation: avatar-pop 0.36s var(--ease-soft) both;
+}
+
+@utility animate-confetti-fall {
+  animation: confetti-fall 2.6s ease-in infinite;
+}
+
+@utility animate-scene-tap {
+  animation: scene-tap 0.32s var(--ease-soft);
+}
+
+@utility animate-talking-bob {
+  animation: talking-bob 0.34s ease-in-out infinite;
+}
+
+@utility animate-stage-enter {
+  animation: stage-enter 0.4s var(--ease-soft) both;
+}
+
+@utility animate-cursor-blink {
+  animation: cursor-blink 0.85s step-end infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

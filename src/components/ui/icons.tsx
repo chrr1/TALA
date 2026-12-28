@@ -86,3 +86,41 @@ export function FlagIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function CheckDoubleIcon(props: IconProps) {
+  return (
+    <IconBase strokeWidth={2.3} {...props}>
+      <path d="m2.5 12.5 3.6 3.6L14 8" />
+      <path d="m9.5 14.5 1.8 1.6L21 6.5" />
+    </IconBase>
+  );
+}
+
+export function VolumeOnIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.8 5.6a9 9 0 0 1 0 12.8" />
+    </IconBase>
+  );
+}
+
+export function VolumeOffIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path d="m21 9-6 6" />
+      <path d="m15 9 6 6" />
+    </IconBase>
+  );
+}
+
+export function FastForwardIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m5 6 7 6-7 6V6Z" />
+      <path d="m13 6 7 6-7 6V6Z" />
+    </IconBase>
+  );
+}

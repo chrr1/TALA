@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { SiteLayout } from '@/components/layout/SiteLayout';
-import { ActorPanel } from '@/components/story/ActorPanel';
 import { StoryChat } from '@/components/story/StoryChat';
 import { StoryEnding } from '@/components/story/StoryEnding';
 import { StoryIntro } from '@/components/story/StoryIntro';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { ArrowLeftIcon, FlagIcon, RefreshIcon } from '@/components/ui/icons';
+import { RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage, type SubmitAnswerResult } from '@/data/repository';
 import { findEnding, findScene, getAvailableChoices } from '@/engine/storyEngine';
+import { unlockAudio } from '@/lib/chatAudio';
+import { storyBgm } from '@/lib/chatBgm';
 import { useRepository } from '@/state/repositoryContext';
 import type { Answer, Attempt, Case, Reflection } from '@/types/models';
 
@@ -104,20 +105,25 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
     if (lastFocusKeyRef.current === focusKey) return;
     lastFocusKeyRef.current = focusKey;
 
-    const heading = headingRef.current;
-    heading.focus({ preventScroll: true });
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior = reduceMotion ? 'auto' : 'smooth';
-    const turn = heading.closest('[data-chat-turn]');
-
-    if (turn && turn.previousElementSibling) {
-      // Giliran baru: gulir ke pesan terbaru, bukan ke awal halaman.
-      turn.scrollIntoView({ behavior, block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior });
-    }
+    headingRef.current.focus({ preventScroll: true });
   }, [focusKey]);
+
+  // Putar BGM khas cerita secara berkelanjutan selama bermain & melembut saat ending.
+  const activeBgmCaseId =
+    player.status === 'playing' || player.status === 'completed' ? player.storyCase.id : null;
+  const isCalmBgm = player.status === 'completed';
+
+  useEffect(() => {
+    if (!activeBgmCaseId) {
+      storyBgm.stop();
+      return;
+    }
+    storyBgm.start(activeBgmCaseId, { calm: isCalmBgm });
+  }, [activeBgmCaseId, isCalmBgm]);
+
+  useEffect(() => {
+    return () => storyBgm.stop();
+  }, []);
 
   const handleReload = () => {
     lastFocusKeyRef.current = null;
@@ -128,6 +134,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
 
   const handleStart = async () => {
     if ((player.status !== 'intro' && player.status !== 'completed') || isStarting) return;
+    unlockAudio();
     const { storyCase } = player;
     setIsStarting(true);
     setStartError(null);
@@ -249,8 +256,9 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
       );
     }
 
+    // Mode ending layar penuh: tanpa navbar, tanpa footer, tanpa panel dua aktor.
     return (
-      <SiteLayout>
+      <main id="konten-utama" tabIndex={-1} className="h-dvh w-full overflow-hidden outline-none">
         <StoryEnding
           storyCase={player.storyCase}
           ending={ending}
@@ -262,7 +270,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
           onSaveReflection={handleSaveReflection}
           onReplay={handleStart}
         />
-      </SiteLayout>
+      </main>
     );
   }
 
@@ -291,46 +299,21 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
     );
   }
 
+  // Mode bermain layar penuh: tanpa navbar, tanpa footer, tanpa panel dua aktor.
   return (
-    <SiteLayout>
-      <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ButtonLink to="/" variant="secondary" size="sm">
-            <ArrowLeftIcon className="size-4" />
-            Beranda
-          </ButtonLink>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft">
-            <FlagIcon className="size-3.5" />
-            Adegan {stepNumber}
-          </span>
-        </div>
-
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[300px_minmax(0,1fr)]">
-          <ActorPanel
-            speakerName={scene.speakerName}
-            talaMood="thinking"
-            talaStatus="Menunggu balasanmu"
-            userStatus="Giliranmu membalas"
-            activeActor="user"
-            className="lg:sticky lg:top-24"
-          />
-
-          <div className="min-w-0">
-            <StoryChat
-              key={`${attempt.id}:${scene.id}`}
-              storyCase={storyCase}
-              scene={scene}
-              choices={choices}
-              stepNumber={stepNumber}
-              answers={answers}
-              headingRef={headingRef}
-              onSubmit={handleSubmitAnswer}
-              onReload={handleReload}
-            />
-          </div>
-        </div>
-      </div>
-    </SiteLayout>
+    <main id="konten-utama" tabIndex={-1} className="h-dvh w-full overflow-hidden outline-none">
+      <StoryChat
+        key={`${attempt.id}:${scene.id}`}
+        storyCase={storyCase}
+        scene={scene}
+        choices={choices}
+        stepNumber={stepNumber}
+        answers={answers}
+        headingRef={headingRef}
+        onSubmit={handleSubmitAnswer}
+        onReload={handleReload}
+      />
+    </main>
   );
 }
 

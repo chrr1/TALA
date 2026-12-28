@@ -3,7 +3,13 @@ import { CASES } from '@/content/cases';
 import { sungaiHitamCase } from '@/content/sungaiHitam';
 import { validateReason } from '@/engine/reason';
 import { findScene } from '@/engine/storyEngine';
-import { buildAnsweredTurns, buildAutoReason, rotateChoices } from '@/lib/storyChat';
+import {
+  buildAnsweredTurns,
+  buildAutoReason,
+  inferCharacterMood,
+  rotateChoices,
+  splitDialogueText,
+} from '@/lib/storyChat';
 import type { Answer, Choice } from '@/types/models';
 
 const FALLBACK_REASON = 'Aku memilih balasan ini setelah mempertimbangkan situasi cerita.';
@@ -138,5 +144,46 @@ describe('buildAnsweredTurns', () => {
 
   it('mengembalikan daftar kosong bila belum ada jawaban', () => {
     expect(buildAnsweredTurns(sungaiHitamCase, [])).toEqual([]);
+  });
+});
+
+describe('splitDialogueText', () => {
+  it('tidak memecah teks yang sudah singkat', () => {
+    expect(splitDialogueText('Halo teman-teman! Apa kabar?', 96)).toEqual([
+      'Halo teman-teman! Apa kabar?',
+    ]);
+  });
+
+  it('tidak memecah tepat setelah singkatan seperti Pak. atau Bu.', () => {
+    const chunks = splitDialogueText('Kemarin Pak. Darto sudah bicara dengan Bu. Sinta soal ini.', 120);
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0]).toContain('Pak. Darto');
+    expect(chunks[0]).toContain('Bu. Sinta');
+  });
+
+  it('mempertahankan seluruh kata untuk semua narasi dan pesan cerita', () => {
+    for (const storyCase of CASES) {
+      for (const scene of storyCase.scenes) {
+        const chunks = splitDialogueText(scene.content, 96);
+        expect(chunks.length).toBeGreaterThanOrEqual(1);
+        expect(chunks.join(' ')).toBe(scene.content.replace(/\s+/g, ' ').trim());
+
+        for (const msg of scene.groupMessages ?? []) {
+          const msgChunks = splitDialogueText(msg.text, 92);
+          expect(msgChunks.length).toBeGreaterThanOrEqual(1);
+          expect(msgChunks.join(' ')).toBe(msg.text.replace(/\s+/g, ' ').trim());
+        }
+      }
+    }
+  });
+});
+
+describe('inferCharacterMood', () => {
+  it('mendeteksi ekspresi khawatir, kaget, senang, dan berpikir', () => {
+    expect(inferCharacterMood('Aku belum ngerjain sama sekali 😭')).toBe('worried');
+    expect(inferCharacterMood('Seriusan?! Kok bisa begitu')).toBe('surprised');
+    expect(inferCharacterMood('Asikkk, terima kasih banyak ya!')).toBe('happy');
+    expect(inferCharacterMood('Menurutmu langkah apa yang paling tepat?')).toBe('thinking');
+    expect(inferCharacterMood('Oke nanti sore kita kumpul.')).toBe('idle');
   });
 });
