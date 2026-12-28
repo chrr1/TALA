@@ -71,7 +71,7 @@ export const kuraKuraDanKelinciCase: Case = {
       id: 'S2A',
       title: 'Piala di Tengah Gosip',
       content:
-        'Pengumuman pemenang sudah dibagikan ke seluruh grup hutan dengan cepat. Namun Kura-kura justru mengirim pesan pribadi kepadamu dengan perasaan ragu. Ia baru mendengar kabar bahwa Kelinci sempat menolong anak landak yang terjatuh sebelum lomba dimulai.',
+        'Pengumuman pemenang sudah dibagikan ke seluruh grup hutan dengan cepat. Namun Kura-kura justru mengirim pesan pribadi kepadamu dengan perasaan ragu. Ia baru mendengar kabar bahwa Kelinci sempat menolong anak landak yang terjatuh sebelum lomba dimulai. Kabar itu membuat suasana kemenangan terasa tidak nyaman baginya.',
       speakerName: 'Kura-kura',
       speakerPrompt:
         'Aku senang bisa menang, tapi kalau benar Kelinci kelelahan karena menolong orang lain, aku jadi tidak enak melihat ejekan teman-teman padanya. Bagaimana menurutmu sekarang?',
@@ -141,7 +141,7 @@ export const kuraKuraDanKelinciCase: Case = {
       id: 'S2C',
       title: 'Cerita Saksi di Jalur',
       content:
-        'Di grup hutan, Tupai dan Burung Pipit membalas bahwa mereka melihat sendiri Kelinci berlari kencang ke arah bukit sebelum perlombaan dimulai untuk membantu Ibu Landak. Banyak anggota grup yang sebelumnya ikut mengejek kini langsung terdiam.',
+        'Di grup hutan, Tupai dan Burung Pipit membalas bahwa mereka melihat sendiri Kelinci berlari kencang ke arah bukit sebelum perlombaan dimulai untuk membantu Ibu Landak. Banyak anggota grup yang sebelumnya ikut mengejek kini langsung terdiam. Suasana grup pun berubah menjadi penuh penyesalan.',
       speakerName: 'Bebek',
       speakerPrompt:
         'Wah, aku nggak tahu kalau Kelinci habis menolong Ibu Landak di bukit. Jadi malu sendiri sudah mengejek duluan di grup. Terus hasil lombanya gimana?',
@@ -176,7 +176,7 @@ export const kuraKuraDanKelinciCase: Case = {
       id: 'S3',
       title: 'Penghargaan untuk Dua Kebaikan',
       content:
-        'Fakta kejadian sudah sangat jelas: Kura-kura tetap berhak menang karena berhasil mencapai garis finis dengan tekun, sementara Kelinci tertidur karena kelelahan menolong warga sebelum lomba. Panitia kini menunggu keputusan akhir yang paling adil darimu.',
+        'Fakta kejadian sudah sangat jelas: Kura-kura tetap berhak menang karena berhasil mencapai garis finis dengan tekun, sementara Kelinci tertidur karena kelelahan menolong warga sebelum lomba. Panitia kini menunggu keputusan akhir yang paling adil darimu. Warga hutan pun berharap acara penutupan berjalan dengan baik.',
       speakerName: 'Kura-kura',
       speakerPrompt:
         'Aku senang sekali bisa menuntaskan lomba lari ini, tapi aku juga bangga sama kebaikan Kelinci. Menurutmu pengumuman akhirnya paling baik dibuat seperti apa?',
@@ -213,7 +213,7 @@ export const kuraKuraDanKelinciCase: Case = {
       id: 'E1',
       title: 'Menang di Papan, Ramai di Belakang',
       content:
-        'Kura-kura resmi membawa pulang piala, tetapi ia merasa tidak nyaman karena gosip buruk tentang Kelinci terus menyebar di grup. Kelinci yang sebenarnya kelelahan menolong warga akhirnya memilih menjauh dari kegiatan hutan karena kecewa tidak ada yang mau mendengar ceritanya.',
+        'Kura-kura resmi membawa pulang piala, tetapi ia merasa tidak nyaman karena gosip buruk tentang Kelinci terus menyebar di grup. Kelinci yang sebenarnya kelelahan menolong warga akhirnya memilih menjauh dari kegiatan hutan karena kecewa tidak ada yang mau mendengar ceritanya. Kura-kura pun menyadari bahwa kemenangan di papan tidak berarti apa-apa jika orang baik di sekitarnya justru disalahkan tanpa bukti yang jelas dan kuat.',
       reflectionQuestion:
         'Mengapa ikut menertawakan seseorang di grup sebelum tahu fakta sebenarnya bisa menyakiti orang lain?',
     },
@@ -221,7 +221,7 @@ export const kuraKuraDanKelinciCase: Case = {
       id: 'E2',
       title: 'Lomba Selesai, Kesalahpahaman Mereda',
       content:
-        'Klarifikasi singkat membuat ejekan di grup berhenti. Kura-kura diakui sebagai juara lomba tahun ini karena ketekunannya berjalan tanpa menyerah. Meskipun masih ada beberapa warga yang belum membaca pesan klarifikasi, suasana hutan perlahan kembali damai.',
+        'Klarifikasi singkat membuat ejekan di grup berhenti. Kura-kura diakui sebagai juara lomba tahun ini karena ketekunannya berjalan tanpa menyerah. Meskipun masih ada beberapa warga yang belum membaca pesan klarifikasi, suasana hutan perlahan kembali damai. Kelinci juga mulai merasa lebih tenang dan lega karena beberapa temannya sudah mengetahui alasan sebenarnya ia tertidur, meskipun belum semua warga meminta maaf secara langsung kepadanya di grup.',
       reflectionQuestion:
         'Apa yang sebaiknya kita lakukan ketika menyadari kita pernah ikut menyebarkan gosip yang keliru?',
     },
@@ -229,7 +229,7 @@ export const kuraKuraDanKelinciCase: Case = {
       id: 'E3',
       title: 'Juara Ketekunan & Pahlawan Hutan',
       content:
-        'Pengumuman panitia disambut meriah di grup hutan. Kura-kura menerima piala juara lari atas ketekunannya, sementara Kelinci mendapat lencana kehormatan karena menolong anak landak. Para penonton yang sempat mengejek pun belajar untuk selalu memeriksa fakta sebelum menilai orang lain.',
+        'Pengumuman panitia disambut meriah di grup hutan. Kura-kura menerima piala juara lari atas ketekunannya, sementara Kelinci mendapat lencana kehormatan karena menolong anak landak. Para penonton yang sempat mengejek pun belajar untuk selalu memeriksa fakta sebelum menilai orang lain. Sejak hari itu, warga hutan berjanji tidak akan langsung percaya pada gosip dan selalu mencari tahu kebenaran cerita sebelum ikut menghakimi siapa pun.',
       reflectionQuestion:
         'Pelajaran apa yang bisa kamu ambil tentang memeriksa bukti sebelum menilai teman di dunia nyata?',
     },

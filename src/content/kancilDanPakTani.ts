@@ -146,7 +146,7 @@ export const kancilDanPakTaniCase: Case = {
       id: 'S2C',
       title: 'Mencari Jalan Tengah',
       content:
-        'Warga desa dan penghuni hutan berkumpul di grup untuk membahas usulanmu dengan tenang. Sebagian warga khawatir jika Kancil dibiarkan masuk kebun, hewan lain akan ikut datang dan menghabiskan seluruh hasil panen kebun milik Pak Tani.',
+        'Warga desa dan penghuni hutan berkumpul di grup untuk membahas usulanmu dengan tenang. Sebagian warga khawatir jika Kancil dibiarkan masuk kebun, hewan lain akan ikut datang dan menghabiskan seluruh hasil panen kebun milik Pak Tani. Mereka pun menunggumu memberi gagasan yang adil bagi semua pihak.',
       speakerName: 'Bu Rina (Tetangga Kebun)',
       speakerPrompt:
         'Ide kerja sama itu bagus, tapi bagaimana cara memastikan hewan lain tidak ikut masuk dan merusak kebun Pak Tani tanpa izin?',
@@ -181,7 +181,7 @@ export const kancilDanPakTaniCase: Case = {
       id: 'S3',
       title: 'Kesepakatan Kebun Bersama',
       content:
-        'Pak Tani dan Kancil kini duduk bersama menyusun kesepakatan yang adil bagi kedua pihak. Kancil yang lincah bisa membantu mengusir hama tikus dan belalang di kebun, sedangkan Pak Tani dapat menyisihkan sebagian hasil panen yang layak dimakan.',
+        'Pak Tani dan Kancil kini duduk bersama menyusun kesepakatan yang adil bagi kedua pihak. Kancil yang lincah bisa membantu mengusir hama tikus dan belalang di kebun, sedangkan Pak Tani dapat menyisihkan sebagian hasil panen yang layak dimakan. Semua warga berharap kesepakatan ini berjalan dengan baik.',
       speakerName: 'Pak Tani',
       speakerPrompt:
         'Kesepakatan ini tinggal dijalankan bersama. Apakah kita jadikan kerja sama tetap setiap musim, atau cukup berlaku selama musim kemarau panjang saja?',
@@ -218,7 +218,7 @@ export const kancilDanPakTaniCase: Case = {
       id: 'E1',
       title: 'Pagar Tinggi, Hutan Sepi',
       content:
-        'Kebun Pak Tani memang terlindungi pagar tinggi dan Kancil pergi menjauh. Namun tanpa pengawasan hewan hutan, hama belalang justru makin sering menyerang daun timun saat malam hari. Di sisi lain, warga hutan masih kesulitan mencari makan karena kemarau belum berakhir. Hubungan antara desa dan penghuni hutan pun menjadi renggang.',
+        'Kebun Pak Tani memang terlindungi pagar tinggi dan Kancil pergi menjauh. Namun tanpa pengawasan hewan hutan, hama belalang justru makin sering menyerang daun timun saat malam hari. Di sisi lain, warga hutan masih kesulitan mencari makan karena kemarau belum berakhir. Hubungan antara desa dan penghuni hutan pun menjadi renggang. Pak Tani akhirnya menyadari bahwa pagar saja tidak cukup untuk menjaga kebun dan lingkungan sekitarnya.',
       reflectionQuestion:
         'Apakah hukuman yang tegas selalu menyelesaikan akar masalah jika penyebab utamanya belum diatasi?',
     },
@@ -226,7 +226,7 @@ export const kancilDanPakTaniCase: Case = {
       id: 'E2',
       title: 'Bantuan di Musim Kemarau',
       content:
-        'Selama musim kemarau, keluarga Kancil tidak lagi kelaparan karena mendapat bagian timun sisa panen yang masih layak dimakan. Pak Tani juga tidak kehilangan hasil panen utamanya. Saat musim hujan tiba, hutan kembali subur dan Kancil kembali mencari buah-buahan di dalam hutan seperti biasa.',
+        'Selama musim kemarau, keluarga Kancil tidak lagi kelaparan karena mendapat bagian timun sisa panen yang masih layak dimakan. Pak Tani juga tidak kehilangan hasil panen utamanya. Saat musim hujan tiba, hutan kembali subur dan Kancil kembali mencari buah-buahan di dalam hutan seperti biasa. Meskipun begitu, bantuan ini belum mengajak Kancil ikut menjaga kebun, sehingga hama masih bisa menyerang tanaman tanpa ada yang mengusirnya.',
       reflectionQuestion:
         'Apa perbedaan antara memberi bantuan sementara dan membangun kerja sama jangka panjang?',
     },
@@ -234,7 +234,7 @@ export const kancilDanPakTaniCase: Case = {
       id: 'E3',
       title: 'Kebun Aman, Hutan Terjaga',
       content:
-        'Kerja sama antara Pak Tani dan warga hutan berjalan lancar. Kancil membantu mengawasi kebun dari hama, sementara warga desa ikut membersihkan saluran air menuju hutan agar tidak kering lagi. Hasil panen Pak Tani meningkat dan tidak ada lagi yang mengambil timun secara diam-diam.',
+        'Kerja sama antara Pak Tani dan warga hutan berjalan lancar. Kancil membantu mengawasi kebun dari hama, sementara warga desa ikut membersihkan saluran air menuju hutan agar tidak kering lagi. Hasil panen Pak Tani meningkat dan tidak ada lagi yang mengambil timun secara diam-diam. Karena saling percaya dan mau mendengarkan, masalah kelaparan serta kerusakan kebun dapat diselesaikan bersama dengan cara yang damai dan adil.',
       reflectionQuestion:
         'Bagaimana cara mendengarkan dua pihak yang berselisih agar menghasilkan jalan keluar yang adil?',
     },
