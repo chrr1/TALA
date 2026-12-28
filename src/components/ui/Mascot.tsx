@@ -5,11 +5,12 @@ export type MascotMood = 'idle' | 'thinking' | 'encouraging' | 'lost';
 
 interface MascotProps {
   mood?: MascotMood;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
 }
 
 const SIZE_CLASSES: Record<NonNullable<MascotProps['size']>, string> = {
+  xs: 'size-8',
   sm: 'size-12',
   md: 'size-20',
   lg: 'size-28 sm:size-32',
@@ -164,8 +165,8 @@ export function Mascot({ mood = 'idle', size = 'md', className }: MascotProps) {
 const TALA_TIPS = [
   'Hoo! Sebelum memilih, cek dulu siapa sumber informasinya, ya.',
   'Setiap pilihan punya dampak. Tidak ada jawaban yang sekadar benar atau salah!',
-  'Tulis alasanmu minimal 20 karakter agar pikiranmu terlatih jelas.',
-  'Setelah selesai, coba jalur lain untuk melihat sudut pandang berbeda!',
+  'Cukup pilih satu balasan di tiap giliran—pilihanmu akan berganti di adegan berikutnya.',
+  'Di akhir cerita, tuliskan refleksimu dalam satu paragraf, ya!',
 ];
 
 /**

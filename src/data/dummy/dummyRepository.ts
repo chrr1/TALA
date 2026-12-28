@@ -257,7 +257,7 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
       if (changeReason.length < 10 || nextConsideration.length < 10) {
         throw new RepositoryError(
           'invalid_reflection',
-          'Tuliskan alasan refleksi dan hal yang akan dipertimbangkan minimal 10 karakter.',
+          'Tuliskan refleksimu minimal 10 karakter.',
         );
       }
 

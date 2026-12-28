@@ -28,12 +28,12 @@ const STEPS = [
     body: 'Setiap kasus berangkat dari situasi yang dekat dengan sekolah dan rumah. Baca narasinya, kenali tokohnya, lalu bayangkan kamu ada di posisi itu.',
   },
   {
-    title: 'Pilih satu tindakan dan beri alasan',
-    body: 'Di setiap persimpangan ada beberapa pilihan. Ambil satu, lalu tulis alasanmu minimal 20 karakter. Pilihan yang sudah dikirim tidak bisa diubah di permainan yang sama.',
+    title: 'Pilih satu balasan',
+    body: 'Di setiap giliran, Tala dan tokoh cerita mengajakmu ngobrol. Cukup ketuk satu balasan untuk melanjutkan—pilihannya berganti di adegan berikutnya dan tidak bisa diubah setelah dikirim.',
   },
   {
     title: 'Lihat ke mana keputusanmu membawa',
-    body: 'Pilihanmu mengantar ke adegan berikutnya sampai cerita berakhir. Setiap akhir mengajakmu merenungkan apa yang akan kamu lakukan jika mengalaminya sendiri.',
+    body: 'Pilihanmu mengantar ke adegan berikutnya sampai cerita berakhir. Di akhir cerita, tuliskan satu paragraf refleksi tentang apa yang kamu pelajari.',
   },
 ];
 
@@ -90,8 +90,8 @@ export function HomePage() {
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
               ThinkTrail mengajakmu masuk ke cerita bercabang yang dekat dengan kehidupan
-              sehari-hari. Di setiap persimpangan, pilih satu tindakan, tulis alasanmu, lalu lihat
-              ke mana keputusanmu membawamu.
+              sehari-hari. Di setiap persimpangan, pilih satu balasan, lihat akibatnya, lalu
+              tuliskan refleksimu di akhir cerita.
             </p>
             <div className="mt-6">
               <InteractiveMascot />

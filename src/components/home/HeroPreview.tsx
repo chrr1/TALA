@@ -69,7 +69,8 @@ export function HeroPreview() {
 
         <p className="mt-4 flex items-start gap-2 px-1 text-xs leading-relaxed font-semibold text-ink-muted">
           <InfoIcon className="mt-0.5 size-4 text-primary" />
-          Ini hanya pratinjau. Saat bermain, kamu memilih satu tindakan lalu menuliskan alasanmu.
+          Ini hanya pratinjau. Saat bermain, kamu memilih satu balasan lalu melihat kelanjutan
+          ceritanya.
         </p>
       </article>
     </div>

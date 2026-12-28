@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { SiteLayout } from '@/components/layout/SiteLayout';
-import { ConsequenceBanner } from '@/components/story/ConsequenceBanner';
-import { SceneForm } from '@/components/story/SceneForm';
+import { ActorPanel } from '@/components/story/ActorPanel';
+import { StoryChat } from '@/components/story/StoryChat';
 import { StoryEnding } from '@/components/story/StoryEnding';
 import { StoryIntro } from '@/components/story/StoryIntro';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Mascot } from '@/components/ui/Mascot';
 import { ArrowLeftIcon, FlagIcon, RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage, type SubmitAnswerResult } from '@/data/repository';
 import { findEnding, findScene, getAvailableChoices } from '@/engine/storyEngine';
@@ -20,18 +19,6 @@ type PlayerState =
   | { status: 'intro'; storyCase: Case }
   | { status: 'playing'; storyCase: Case; attempt: Attempt; answers: Answer[] }
   | { status: 'completed'; storyCase: Case; attempt: Attempt; answers: Answer[] };
-
-function findLastConsequence(
-  storyCase: Case,
-  answers: Answer[],
-): { text: string; consequence?: string } | null {
-  const lastAnswer = answers[answers.length - 1];
-  if (!lastAnswer) return null;
-  const scene = findScene(storyCase, lastAnswer.sceneId);
-  const choice = scene?.choices.find((item) => item.id === lastAnswer.choiceId);
-  if (!choice) return null;
-  return { text: choice.text, consequence: choice.consequence };
-}
 
 /** Mengikat pemuat ke `caseId` agar berpindah kasus selalu memulai pemuatan bersih. */
 export function StoryPlayerPage() {
@@ -49,7 +36,6 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
   const [loadToken, setLoadToken] = useState(0);
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
-  const [isReasonReady, setIsReasonReady] = useState(false);
 
   const requestIdRef = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -117,9 +103,20 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
     if (!focusKey || !headingRef.current) return;
     if (lastFocusKeyRef.current === focusKey) return;
     lastFocusKeyRef.current = focusKey;
-    headingRef.current.focus({ preventScroll: true });
+
+    const heading = headingRef.current;
+    heading.focus({ preventScroll: true });
+
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+    const turn = heading.closest('[data-chat-turn]');
+
+    if (turn && turn.previousElementSibling) {
+      // Giliran baru: gulir ke pesan terbaru, bukan ke awal halaman.
+      turn.scrollIntoView({ behavior, block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior });
+    }
   }, [focusKey]);
 
   const handleReload = () => {
@@ -156,7 +153,6 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
       choiceId,
       reason,
     });
-    setIsReasonReady(false);
 
     if (result.attempt.status === 'completed') {
       setPlayer({
@@ -274,7 +270,6 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
   const { storyCase, attempt, answers } = player;
   const scene = findScene(storyCase, attempt.currentSceneId);
   const choices = getAvailableChoices(storyCase, attempt.currentSceneId, attempt.flags);
-  const lastConsequence = findLastConsequence(storyCase, answers);
   const stepNumber = answers.length + 1;
 
   if (!scene || choices.length === 0) {
@@ -298,84 +293,41 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
 
   return (
     <SiteLayout>
-      <div className="mx-auto w-full max-w-4xl px-4 pt-6 pb-14 sm:px-6 sm:pt-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <ButtonLink to="/" variant="secondary" size="sm">
             <ArrowLeftIcon className="size-4" />
             Beranda
           </ButtonLink>
-          <div className="flex items-center gap-2">
-            <span className="hidden text-xs font-semibold text-ink-soft sm:inline">
-              {storyCase.title}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft">
-              <FlagIcon className="size-3.5" />
-              Langkah {stepNumber}
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft">
+            <FlagIcon className="size-3.5" />
+            Adegan {stepNumber}
+          </span>
         </div>
 
-        <article className="rounded-panel border-2 border-ink bg-surface p-4 shadow-card sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-              {storyCase.category}
-            </p>
-            <span className="text-xs font-extrabold text-ink-muted">
-              Adegan {stepNumber}
-            </span>
-          </div>
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[300px_minmax(0,1fr)]">
+          <ActorPanel
+            talaMood="thinking"
+            talaStatus="Mengajakmu berpikir"
+            userStatus="Giliranmu memilih"
+            activeActor="user"
+            className="lg:sticky lg:top-24"
+          />
 
-          {/* Kotak paragraf pembuka singkat */}
-          <div className="mt-4 rounded-card border-2 border-ink bg-surface p-5 sm:p-6">
-            <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
-              Situasi awal
-            </p>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="mt-1 text-xl font-extrabold tracking-tight text-ink outline-none sm:text-2xl"
-            >
-              {scene.title}
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
-              {scene.content}
-            </p>
-          </div>
-
-          {lastConsequence ? (
-            <ConsequenceBanner
-              choiceText={lastConsequence.text}
-              consequence={lastConsequence.consequence}
-            />
-          ) : null}
-
-          {/* Panggung percakapan Aktor 1 (NPC) di tengah */}
-          <div className="mt-5 flex flex-col items-center rounded-card border-2 border-ink bg-surface px-5 py-6 text-center shadow-soft sm:py-7">
-            <div className="grid size-28 place-items-center rounded-card border-2 border-ink bg-surface p-2.5 shadow-soft sm:size-36">
-              <Mascot
-                mood={isReasonReady ? 'encouraging' : 'thinking'}
-                size="lg"
-                className="animate-float size-22 sm:size-28"
-              />
-            </div>
-            <span className="mt-3 inline-flex items-center rounded-md border-2 border-ink bg-peach px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-ink uppercase">
-              Aktor 1 · {scene.speakerName ?? 'Tala'}
-            </span>
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed font-bold text-ink sm:text-base">
-              “{scene.speakerPrompt ?? 'Menurutmu, langkah apa yang paling tepat kamu ambil di situasi ini?'}”
-            </p>
-          </div>
-
-          <div>
-            <SceneForm
+          <div className="min-w-0">
+            <StoryChat
               key={`${attempt.id}:${scene.id}`}
+              storyCase={storyCase}
+              scene={scene}
               choices={choices}
-              onReasonReadyChange={setIsReasonReady}
+              stepNumber={stepNumber}
+              answers={answers}
+              headingRef={headingRef}
               onSubmit={handleSubmitAnswer}
               onReload={handleReload}
             />
           </div>
-        </article>
+        </div>
       </div>
     </SiteLayout>
   );
