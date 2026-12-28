@@ -12,8 +12,8 @@ export function SiteFooter() {
           </div>
         </div>
         <p className="max-w-sm text-xs leading-relaxed sm:text-right">
-          Semua tokoh, tempat, dan peristiwa dalam cerita bersifat fiktif. Dibuat untuk siswa SMP
-          dan SMA.
+          Semua tokoh, tempat, dan peristiwa dalam cerita bersifat fiktif. Dibuat untuk siswa SD
+          dan SMP.
         </p>
       </div>
     </footer>

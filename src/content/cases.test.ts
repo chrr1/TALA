@@ -63,11 +63,25 @@ const EXPECTED_GRAPH: Record<
     sceneCount: 5,
     endingCount: 3,
   },
+  'kancil-dan-kebun-timun': {
+    paths: 9,
+    endings: { E1: 2, E2: 4, E3: 3 },
+    sceneCount: 5,
+    endingCount: 3,
+  },
+  'lomba-hutan-kura-kura-kelinci': {
+    paths: 9,
+    endings: { E1: 2, E2: 4, E3: 3 },
+    sceneCount: 5,
+    endingCount: 3,
+  },
 };
 
 describe('registri kasus', () => {
-  it('memuat tiga kasus dengan id unik', () => {
+  it('memuat lima kasus dengan id unik', () => {
     expect(CASES.map((storyCase) => storyCase.id)).toEqual([
+      'kancil-dan-kebun-timun',
+      'lomba-hutan-kura-kura-kelinci',
       'sungai-hitam-di-desa-kami',
       'informasi-tanpa-sumber',
       'dilema-jawaban-tugas',

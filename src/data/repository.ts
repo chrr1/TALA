@@ -1,18 +1,26 @@
-import type { Answer, Attempt, Case, Choice, Reflection } from '@/types/models';
+import type {
+  Answer,
+  Assignment,
+  Attempt,
+  Case,
+  Choice,
+  Class,
+  Feedback,
+  Reflection,
+} from '@/types/models';
 
 /**
  * Kontrak akses data ThinkTrail.
  *
  * Komponen hanya boleh berbicara dengan repository ini, tidak pernah
- * langsung ke localStorage atau Supabase. Implementasi dummy ada di
- * `src/data/dummy/`; implementasi Supabase ditambahkan di Fase 6 dengan
- * interface yang sama.
+ * langsung ke localStorage atau Supabase.
  */
 
 export type RepositoryErrorCode =
   | 'storage_unavailable'
   | 'storage_error'
   | 'not_found'
+  | 'unauthorized'
   | 'invalid_reason'
   | 'attempt_completed'
   | 'scene_mismatch'
@@ -21,7 +29,10 @@ export type RepositoryErrorCode =
   | 'choice_not_found'
   | 'choice_unavailable'
   | 'target_not_found'
-  | 'invalid_reflection';
+  | 'invalid_reflection'
+  | 'invalid_case'
+  | 'invalid_class'
+  | 'invalid_credentials';
 
 export class RepositoryError extends Error {
   readonly code: RepositoryErrorCode;
@@ -54,10 +65,83 @@ export interface SubmitAnswerResult {
   nextKind: 'scene' | 'ending';
 }
 
+export interface CaseProgressSummary {
+  caseId: string;
+  status: 'not_started' | 'in_progress' | 'completed';
+  discoveredEndings: number;
+  totalEndings: number;
+}
+
+export interface TeacherAccount {
+  id: string;
+  displayName: string;
+  email: string;
+}
+
+export interface StudentSession {
+  studentId: string;
+  displayName: string;
+  classId: string;
+  className: string;
+  joinCode: string;
+}
+
+export interface ClassSummary {
+  classroom: Class;
+  assignments: Assignment[];
+  memberCount: number;
+  completedCount: number;
+}
+
+export interface ChoiceStat {
+  choiceId: string;
+  choiceText: string;
+  count: number;
+  percentage: number;
+}
+
+export interface SceneChoiceStat {
+  sceneId: string;
+  sceneTitle: string;
+  totalAnswers: number;
+  choices: ChoiceStat[];
+}
+
+export interface EndingStat {
+  endingId: string;
+  endingTitle: string;
+  count: number;
+  percentage: number;
+}
+
+export interface StudentReflectionItem {
+  attemptId: string;
+  studentName: string;
+  endingId: string | null;
+  endingTitle: string;
+  reflection: Reflection | null;
+  completedAt: string | null;
+  feedback: Feedback | null;
+}
+
+export interface ClassCaseAnalytics {
+  classroom: Class;
+  storyCase: Case;
+  totalStudents: number;
+  completedStudents: number;
+  endingDistribution: EndingStat[];
+  sceneChoiceStats: SceneChoiceStat[];
+  studentReflections: StudentReflectionItem[];
+}
+
 export interface Repository {
-  /** Daftar kasus yang sudah diterbitkan. */
+  /** Daftar kasus yang sudah diterbitkan (bawaan + materi yang dibuat). */
   listCases(): Promise<Case[]>;
   getCaseById(caseId: string): Promise<Case | null>;
+  /** Ringkasan progres belajar siswa per kasus untuk Learning Path. */
+  listCaseProgress(caseIds?: string[]): Promise<CaseProgressSummary[]>;
+  /** Menyimpan kasus baru atau memperbarui kasus kustom setelah validasi struktur. */
+  saveCustomCase(storyCase: Case): Promise<Case>;
 
   /** Permainan yang sedang berjalan milik pengguna aktif; `null` jika tidak ada. */
   getActiveAttempt(caseId: string): Promise<Attempt | null>;
@@ -65,7 +149,7 @@ export interface Repository {
   getLatestAttempt(caseId: string): Promise<Attempt | null>;
 
   /** Membuat permainan baru, atau mengembalikan yang sedang berjalan bila ada. */
-  startAttempt(caseId: string): Promise<Attempt>;
+  startAttempt(caseId: string, assignmentId?: string | null): Promise<Attempt>;
   listAnswers(attemptId: string): Promise<Answer[]>;
 
   /**
@@ -76,4 +160,30 @@ export interface Repository {
 
   /** Menyimpan paragraf refleksi akhir setelah kasus selesai. */
   saveReflection(attemptId: string, reflection: Reflection): Promise<Attempt>;
+
+  // -------------------------------------------------------------------------
+  // Autentikasi Guru (Single Login)
+  // -------------------------------------------------------------------------
+  getTeacherSession(): Promise<TeacherAccount | null>;
+  loginTeacher(email: string, password: string): Promise<TeacherAccount>;
+  loginDemoTeacher(): Promise<TeacherAccount>;
+  registerTeacher(displayName: string, email: string, password: string): Promise<TeacherAccount>;
+  logoutTeacher(): Promise<void>;
+
+  // -------------------------------------------------------------------------
+  // Sesi Kelas Siswa (Tanpa Login — Kode Kelas + Nama Panggilan)
+  // -------------------------------------------------------------------------
+  getStudentSession(): Promise<StudentSession | null>;
+  joinClassByCode(joinCode: string, displayName: string): Promise<StudentSession>;
+  leaveClassSession(): Promise<void>;
+  listClassCases(classId: string): Promise<Array<{ storyCase: Case; assignment: Assignment }>>;
+
+  // -------------------------------------------------------------------------
+  // Dashboard Guru (Buat Kelas, Pilih Multiple Cerita, Analitik & Refleksi)
+  // -------------------------------------------------------------------------
+  listTeacherClasses(): Promise<ClassSummary[]>;
+  createClass(name: string, caseIds: string[]): Promise<ClassSummary>;
+  updateClassAssignments(classId: string, caseIds: string[]): Promise<Assignment[]>;
+  getClassAnalytics(classId: string, caseId: string): Promise<ClassCaseAnalytics>;
+  saveFeedback(attemptId: string, content: string): Promise<Feedback>;
 }

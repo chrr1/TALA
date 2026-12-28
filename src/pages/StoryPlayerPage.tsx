@@ -307,9 +307,10 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[300px_minmax(0,1fr)]">
           <ActorPanel
+            speakerName={scene.speakerName}
             talaMood="thinking"
-            talaStatus="Mengajakmu berpikir"
-            userStatus="Giliranmu memilih"
+            talaStatus="Menunggu balasanmu"
+            userStatus="Giliranmu membalas"
             activeActor="user"
             className="lg:sticky lg:top-24"
           />

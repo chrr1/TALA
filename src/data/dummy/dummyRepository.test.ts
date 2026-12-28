@@ -76,11 +76,13 @@ async function playSteps(
 }
 
 describe('dummyRepository — daftar kasus', () => {
-  it('memuat tiga kasus terbitan dan mengembalikan null untuk id tak dikenal', async () => {
+  it('memuat lima kasus terbitan dan mengembalikan null untuk id tak dikenal', async () => {
     const { repository } = setup();
 
     const cases = await repository.listCases();
     expect(cases.map((storyCase) => storyCase.id)).toEqual([
+      'kancil-dan-kebun-timun',
+      'lomba-hutan-kura-kura-kelinci',
       'sungai-hitam-di-desa-kami',
       'informasi-tanpa-sumber',
       'dilema-jawaban-tugas',
@@ -118,9 +120,10 @@ describe('dummyRepository — memulai dan melanjutkan permainan', () => {
 
     expect(second.id).toBe(first.id);
     const stored = JSON.parse(storage.getItem(DUMMY_STORAGE_KEY) ?? '{}') as {
-      attempts: unknown[];
+      attempts: Array<{ studentId?: string }>;
     };
-    expect(stored.attempts).toHaveLength(1);
+    const studentAttempts = stored.attempts.filter((a) => a.studentId === 'siswa-demo');
+    expect(studentAttempts).toHaveLength(1);
   });
 
   it('menolak kasus yang tidak ada', async () => {

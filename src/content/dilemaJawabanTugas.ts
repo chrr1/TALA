@@ -28,6 +28,22 @@ export const dilemaJawabanTugasCase: Case = {
       title: 'Pesan Menjelang Tenggat',
       content:
         'Malam sebelum tenggat, ponselmu berbunyi. Sahabatmu, Nadia, mengirim pesan panik. Ia belum mengerjakan tugas matematika yang harus dikumpulkan besok pagi dan meminta foto jawabanmu. Nadia bilang hanya kamu yang bisa menolongnya malam ini. Kamu sudah begadang menyelesaikan tugas itu sendiri dan tahu menyalin jawaban bukan hal yang benar. Namun menolak permintaan sahabat terasa berat. Kamu memandangi pesan itu, jari di atas keyboard, dan harus menentukan jawabanmu.',
+      speakerName: 'Nadia (Sahabatmu)',
+      speakerPrompt: 'Tolongin aku dong malam ini aja, kirim foto jawabanmu ya?',
+      groupMessages: [
+        {
+          sender: 'Nadia',
+          text: 'Eh guys, tugas matematika dikumpulin besok pagi ya? Aku belum ngerjain sama sekali 😭',
+        },
+        {
+          sender: 'Bagas',
+          text: 'Iya besok pagi jam 7! Tuh yang udah kelar paling cuma kamu doang deh.',
+        },
+        {
+          sender: 'Nadia',
+          text: 'Please banget kirim foto jawabanmu malam ini aja, cuma kamu yang bisa nolong aku!',
+        },
+      ],
       choices: [
         {
           id: 's1-kirim-jawaban',

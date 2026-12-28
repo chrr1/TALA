@@ -82,6 +82,11 @@ export interface Choice {
   conditions?: ChoiceCondition[];
 }
 
+export interface GroupMessage {
+  sender: string;
+  text: string;
+}
+
 export interface Scene {
   id: string;
   title: string;
@@ -91,6 +96,8 @@ export interface Scene {
   speakerName?: string;
   /** Kalimat tanya/dialog dari aktor NPC sebelum siswa membalas. */
   speakerPrompt?: string;
+  /** Pesan beruntun dari beberapa anggota di grup chat sebelum siswa membalas. */
+  groupMessages?: GroupMessage[];
   choices: Choice[];
 }
 
@@ -110,6 +117,8 @@ export interface Case {
   title: string;
   description: string;
   category: string;
+  /** Tips singkat pemanasan ala Duolingo sebelum siswa masuk ke obrolan kasus. */
+  learningTip?: string;
   coverImage: string | null;
   status: CaseStatus;
   createdBy: string;

@@ -14,16 +14,22 @@ export function SiteHeader() {
         <nav aria-label="Navigasi utama" className="flex items-center gap-0.5 sm:gap-2">
           <Link
             to="/#cara-kerja"
-            className={cn(navLinkClass, 'hidden min-[400px]:inline-flex')}
+            className={cn(navLinkClass, 'hidden md:inline-flex')}
           >
             Cara kerja
           </Link>
           <Link to="/#kasus" className={cn(navLinkClass, 'inline-flex')}>
-            Kasus
+            Jalur Belajar
+          </Link>
+          <Link to="/gabung" className={cn(navLinkClass, 'inline-flex')}>
+            Gabung Kelas
+          </Link>
+          <Link to="/masuk" className={cn(navLinkClass, 'inline-flex')}>
+            Guru
           </Link>
           <span className="ml-1 hidden md:block">
-            <Link to="/#kasus" className={buttonClassName({ size: 'sm' })}>
-              Mulai belajar
+            <Link to="/gabung" className={buttonClassName({ size: 'sm' })}>
+              Masuk Kelas
             </Link>
           </span>
         </nav>

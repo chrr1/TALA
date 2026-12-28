@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { CaseCard } from '@/components/home/CaseCard';
 import { HeroPreview } from '@/components/home/HeroPreview';
+import { LearningPath } from '@/components/home/LearningPath';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { AlertIcon, ArrowRightIcon, CheckIcon, RefreshIcon } from '@/components/ui/icons';
 import { InteractiveMascot } from '@/components/ui/Mascot';
 import { CASES } from '@/content/cases';
-import { getErrorMessage } from '@/data/repository';
+import { getErrorMessage, type CaseProgressSummary } from '@/data/repository';
 import { useRepository } from '@/state/repositoryContext';
 import type { Case } from '@/types/models';
 
 type CasesState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; cases: Case[] };
+  | { status: 'ready'; cases: Case[]; progress: CaseProgressSummary[] };
 
 const HERO_HIGHLIGHTS = [
   `${CASES.length} kasus cerita`,
@@ -54,10 +54,9 @@ export function HomePage() {
 
   useEffect(() => {
     let active = true;
-    repository
-      .listCases()
-      .then((cases) => {
-        if (active) setCasesState({ status: 'ready', cases });
+    Promise.all([repository.listCases(), repository.listCaseProgress()])
+      .then(([cases, progress]) => {
+        if (active) setCasesState({ status: 'ready', cases, progress });
       })
       .catch((error: unknown) => {
         if (active) setCasesState({ status: 'error', message: getErrorMessage(error) });
@@ -80,7 +79,7 @@ export function HomePage() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft sm:text-sm">
               <span className="size-2 rounded-xs bg-primary" aria-hidden="true" />
-              Latihan berpikir kritis untuk SMP &amp; SMA
+              Latihan berpikir kritis untuk SD &amp; SMP
             </p>
             <h1 className="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl lg:text-5xl">
               Setiap pilihan punya alasan.{' '}
@@ -171,27 +170,32 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Daftar kasus */}
+      {/* Daftar kasus / Learning Path */}
       <section
         id="kasus"
         aria-labelledby="kasus-heading"
         className="scroll-mt-24 py-12 sm:py-16"
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-              Daftar kasus
-            </p>
-            <h2
-              id="kasus-heading"
-              className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
-            >
-              Pilih cerita yang ingin kamu jelajahi
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-base">
-              Setiap kasus punya persimpangan dan kemungkinan akhir yang berbeda. Mulai dari mana
-              saja, lalu coba bandingkan keputusanmu di jalur yang lain.
-            </p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
+                Jalur Belajar
+              </p>
+              <h2
+                id="kasus-heading"
+                className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
+              >
+                Pilih unit kasus yang ingin kamu jelajahi
+              </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-base">
+                Setiap unit melatih aspek berpikir kritis yang berbeda. Selesaikan satu cerita, lalu
+                coba jalur lain untuk membuka semua kemungkinan ending.
+              </p>
+            </div>
+            <ButtonLink to="/buat-kasus" variant="secondary" size="sm" className="shrink-0">
+              + Buat / Upload Materi
+            </ButtonLink>
           </div>
 
           <div className="mt-8" aria-busy={casesState.status === 'loading'}>
@@ -232,13 +236,7 @@ export function HomePage() {
             ) : null}
 
             {casesState.status === 'ready' && casesState.cases.length > 0 ? (
-              <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {casesState.cases.map((storyCase, index) => (
-                  <li key={storyCase.id}>
-                    <CaseCard storyCase={storyCase} index={index} />
-                  </li>
-                ))}
-              </ul>
+              <LearningPath cases={casesState.cases} progressList={casesState.progress} />
             ) : null}
           </div>
         </div>

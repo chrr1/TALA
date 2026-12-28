@@ -3,6 +3,14 @@ import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '@/component
 import { Mascot } from '@/components/ui/Mascot';
 import type { Case } from '@/types/models';
 
+const CATEGORY_TIPS: Record<string, string> = {
+  Lingkungan:
+    'Saat ada isu lingkungan, periksa apakah sudah ada data uji lapangan sebelum menyimpulkan satu pihak bersalah.',
+  'Literasi Digital':
+    'Informasi yang dibagikan berulang kali belum tentu benar. Selalu cek akun atau situs resmi.',
+  'Etika & Tanggung Jawab':
+    'Menolong teman tidak harus melanggar aturan. Pertimbangkan dampak jangka panjang bagi dirimu dan temanmu.',
+};
 const RULES = [
   'Di setiap adegan, pilih satu balasan untuk melanjutkan obrolan. Kamu tidak perlu menulis alasan saat memilih.',
   'Pilihan yang sudah dikirim tidak bisa diubah dalam permainan yang sama.',
@@ -18,6 +26,11 @@ interface StoryIntroProps {
 }
 
 export function StoryIntro({ storyCase, isStarting, startError, onStart }: StoryIntroProps) {
+  const tip =
+    storyCase.learningTip ??
+    CATEGORY_TIPS[storyCase.category] ??
+    'Baca situasi dengan tenang, perhatikan bukti yang ada, lalu pilih langkah yang paling masuk akal menurutmu.';
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-14 sm:px-6 sm:pt-10">
       <div className="mb-4">
@@ -51,13 +64,9 @@ export function StoryIntro({ storyCase, isStarting, startError, onStart }: Story
           </div>
           <div className="min-w-0">
             <p className="text-[11px] font-extrabold tracking-[0.14em] text-primary uppercase">
-              Tala · Pemandu Jejak
+              Pemanasan Unit · Tips dari Tala
             </p>
-            <p className="mt-1 text-sm leading-relaxed font-bold text-ink sm:text-base">
-              Halo! Aku akan menemani obrolanmu sepanjang cerita. Di setiap adegan, cukup pilih
-              satu balasan—pilihannya akan berganti di giliran berikutnya. Di akhir cerita, kita
-              berhenti sejenak untuk menulis refleksi.
-            </p>
+            <p className="mt-1 text-sm leading-relaxed font-bold text-ink sm:text-base">{tip}</p>
           </div>
         </div>
 

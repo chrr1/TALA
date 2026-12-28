@@ -41,6 +41,12 @@ export function StoryChat({
 
   const turns = buildAnsweredTurns(storyCase, answers);
   const displayedChoices = rotateChoices(choices, scene.id, stepNumber);
+  const participants = Array.from(
+    new Set([
+      ...(scene.groupMessages?.map((m) => m.sender) ?? [scene.speakerName?.trim() || 'Tala']),
+      'Kamu',
+    ]),
+  );
 
   const handleSelect = async (choice: Choice) => {
     if (isSubmitting) return;
@@ -57,15 +63,20 @@ export function StoryChat({
 
   return (
     <article className="overflow-hidden rounded-panel border-2 border-ink bg-surface shadow-card">
-      <header className="border-b-2 border-ink bg-peach/30 px-5 py-5 sm:px-7 sm:py-6">
-        <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
-          {storyCase.category}
-        </p>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <header className="border-b-2 border-ink bg-peach/30 px-5 py-4 sm:px-7 sm:py-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
+            Grup Diskusi · {storyCase.category}
+          </p>
+          <span className="rounded-lg border-2 border-ink bg-surface px-2.5 py-0.5 text-[11px] font-extrabold text-ink">
+            {participants.join(', ')}
+          </span>
+        </div>
+        <h1 className="mt-1.5 text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
           {storyCase.title}
         </h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:text-base">
-          Pilih satu balasan untuk melanjutkan obrolan bersama Tala dan tokoh cerita.
+        <p className="mt-1 text-xs leading-relaxed text-ink-soft sm:text-sm">
+          Baca obrolan teman-temanmu di grup, lalu balas sesuai sudut pandangmu.
         </p>
       </header>
 

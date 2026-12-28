@@ -37,6 +37,20 @@ export const sungaiHitamCase: Case = {
       speakerName: 'Riko (Teman Sekelas)',
       speakerPrompt:
         'Eh, kamu sudah lihat video sungai hitam yang viral itu? Ramai banget di grup kelas. Menurutmu kita ikut sebarkan sekarang biar cepat ditindak, atau bagaimana?',
+      groupMessages: [
+        {
+          sender: 'Riko',
+          text: 'Guys, lihat deh video Sungai Kaliwangi hitam pekat ini! Katanya gara-gara limbah pabrik tahu Pak Darto.',
+        },
+        {
+          sender: 'Maya',
+          text: 'Seriusan?! Parah banget kalau benar. Ayo share ke grup warga biar cepat diproses!',
+        },
+        {
+          sender: 'Riko',
+          text: 'Tapi bentar, bukannya ibumu kerja di pabrik Pak Darto ya? Menurutmu kita ikut sebarkan sekarang atau gimana?',
+        },
+      ],
       choices: [
         {
           id: 's1-sebarkan-video',
@@ -73,6 +87,16 @@ export const sungaiHitamCase: Case = {
       speakerName: 'Tetangga Sebelah',
       speakerPrompt:
         'Lihat tuh, pabrik Pak Darto sudah disegel petugas tapi air sungainya masih hitam juga sampai sekarang. Katanya kamu ikut menyebarkan videonya di grup kelas kita. Sekarang langkahmu mau apa?',
+      groupMessages: [
+        {
+          sender: 'Pak RT',
+          text: 'Pabrik tahu Pak Darto sudah resmi disegel petugas pagi tadi setelah video itu ramai.',
+        },
+        {
+          sender: 'Tetangga Sebelah',
+          text: 'Tapi air sungainya masih hitam juga sampai sekarang. Ibumu juga ikut dirumahkan kan? Katanya kamu ikut menyebarkan videonya, sekarang langkahmu apa?',
+        },
+      ],
       choices: [
         {
           id: 's2a-desak-tutup',
@@ -100,6 +124,16 @@ export const sungaiHitamCase: Case = {
       speakerName: 'Bu Rini (Tetangga)',
       speakerPrompt:
         'Nak, Dika sakit setelah main di tepi sungai tadi sore. Menurutmu air sungai ini sebenarnya berbahaya untuk warga atau tidak? Aku bingung harus melapor ke siapa sekarang.',
+      groupMessages: [
+        {
+          sender: 'Maya',
+          text: 'Eh, warga sekitar sungai pada ngeluh kulitnya gatal habis nyuci di sungai.',
+        },
+        {
+          sender: 'Bu Rini',
+          text: 'Iya nih, Dika juga demam dan biduran habis main di tepi sungai. Menurutmu airnya berbahaya tidak? Aku bingung harus lapor ke siapa.',
+        },
+      ],
       choices: [
         {
           id: 's2b-tetap-diam',
@@ -126,6 +160,16 @@ export const sungaiHitamCase: Case = {
       speakerName: 'Riko (Teman Sekelas)',
       speakerPrompt:
         'Kok kamu diam aja sih soal video pabrik tahu itu? Banyak teman di grup kelas yang ngira kamu belain pabrik karena ibumu kerja di sana. Kamu mau ngapain sekarang buat jelasinnya?',
+      groupMessages: [
+        {
+          sender: 'Andi',
+          text: 'Kok kamu nggak ikut share videonya sih? Jangan-jangan kamu belain pabrik gara-gara ibumu kerja di situ ya?',
+        },
+        {
+          sender: 'Riko',
+          text: 'Banyak yang salah paham nih di grup kelas. Kamu mau ngapain sekarang buat jelasin sikapmu?',
+        },
+      ],
       choices: [
         {
           id: 's2c-temui-pak-darto',
@@ -151,6 +195,16 @@ export const sungaiHitamCase: Case = {
       speakerName: 'Guru IPA & Warga',
       speakerPrompt:
         'Hasil uji airnya sudah keluar dan ternyata sumber limbahnya memang lebih dari satu tempat. Warga di desa ini masih terbelah pendapatnya. Menurutmu, tindakan yang paling adil sekarang apa?',
+      groupMessages: [
+        {
+          sender: 'Bu Dina (Guru IPA)',
+          text: 'Hasil uji lab sampel air sudah keluar: selain pabrik tahu, ada limbah dari peternakan ayam dan bengkel motor di hulu.',
+        },
+        {
+          sender: 'Pak RT',
+          text: 'Warga terbelah nih—ada yang minta pabrik tetap ditutup, ada yang mau nunggu semua diperiksa. Menurutmu tindakan paling adil sekarang apa?',
+        },
+      ],
       choices: [
         {
           id: 's3-tutup-pabrik',
@@ -186,6 +240,16 @@ export const sungaiHitamCase: Case = {
       speakerName: 'Pak Darto (Pemilik Pabrik)',
       speakerPrompt:
         'Saya siap perbaiki pengolahan limbahnya sesuai batas waktu yang disepakati bersama, tapi dananya berat kalau ditanggung sendiri—bisa-bisa saya harus kurangi karyawan termasuk warga desa sini. Menurutmu jalan keluarnya paling tepat bagaimana?',
+      groupMessages: [
+        {
+          sender: 'Pak Darto',
+          text: 'Saya siap perbaiki pengolahan limbahnya sesuai tenggat, tapi biayanya berat kalau ditanggung sendiri—bisa-bisa saya harus kurangi karyawan.',
+        },
+        {
+          sender: 'Bu Dina (Guru IPA)',
+          text: 'Kalau menurutmu, siapa yang sebaiknya menanggung biaya pengolahan limbah ini agar adil bagi semua?',
+        },
+      ],
       choices: [
         {
           id: 's4-pemilik-menanggung',

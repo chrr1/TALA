@@ -1,20 +1,36 @@
 import { CASES, getCaseById } from '@/content/cases';
 import {
   RepositoryError,
+  type CaseProgressSummary,
+  type ClassCaseAnalytics,
+  type ClassSummary,
   type Repository,
+  type StudentReflectionItem,
+  type StudentSession,
   type SubmitAnswerInput,
   type SubmitAnswerResult,
+  type TeacherAccount,
 } from '@/data/repository';
-import { loadDatabase, saveDatabase, type DummyDatabase } from '@/data/dummy/storage';
+import { DEMO_TEACHER_EMAIL, DEMO_TEACHER_ID } from '@/data/dummy/seed';
+import {
+  loadDatabase,
+  saveDatabase,
+  toTeacherAccount,
+  type DummyDatabase,
+} from '@/data/dummy/storage';
 import { validateReason } from '@/engine/reason';
-import { resolveChoice, type ChoiceErrorCode } from '@/engine/storyEngine';
-import type { Answer, Attempt, Reflection } from '@/types/models';
+import { resolveChoice, validateStory, type ChoiceErrorCode } from '@/engine/storyEngine';
+import type {
+  Answer,
+  Assignment,
+  Attempt,
+  Case,
+  Class,
+  Feedback,
+  Reflection,
+} from '@/types/models';
 
-/**
- * Id siswa sementara sebelum login dummy Fase 4 tersedia.
- * Semua pengerjaan di peramban ini disimpan atas nama siswa demo.
- */
-const CURRENT_STUDENT_ID = 'siswa-demo';
+const DEFAULT_STUDENT_ID = 'siswa-demo';
 
 export interface DummyRepositoryOptions {
   /** Untuk test; di peramban default-nya `window.localStorage`. */
@@ -51,11 +67,16 @@ const ENGINE_ERROR_MESSAGES: Record<ChoiceErrorCode, string> = {
   target_not_found: 'Tujuan pilihan tidak ditemukan.',
 };
 
+function getActiveStudentId(database: DummyDatabase): string {
+  return database.studentSession?.studentId ?? DEFAULT_STUDENT_ID;
+}
+
 function findActiveAttempt(database: DummyDatabase, caseId: string): Attempt | null {
+  const studentId = getActiveStudentId(database);
   const active = database.attempts
     .filter(
       (attempt) =>
-        attempt.studentId === CURRENT_STUDENT_ID &&
+        attempt.studentId === studentId &&
         attempt.caseId === caseId &&
         attempt.status === 'in_progress',
     )
@@ -65,13 +86,49 @@ function findActiveAttempt(database: DummyDatabase, caseId: string): Attempt | n
 }
 
 function findLatestAttempt(database: DummyDatabase, caseId: string): Attempt | null {
+  const studentId = getActiveStudentId(database);
   const attempts = database.attempts
-    .filter(
-      (attempt) => attempt.studentId === CURRENT_STUDENT_ID && attempt.caseId === caseId,
-    )
+    .filter((attempt) => attempt.studentId === studentId && attempt.caseId === caseId)
     .sort((a, b) => b.attemptNumber - a.attemptNumber);
 
   return attempts[0] ?? null;
+}
+
+function listPublishedCases(database: DummyDatabase): Case[] {
+  return [...CASES, ...database.customCases].filter(
+    (storyCase) => storyCase.status === 'published',
+  );
+}
+
+function findPublishedCase(database: DummyDatabase, caseId: string): Case | null {
+  const builtIn = getCaseById(caseId);
+  if (builtIn && builtIn.status === 'published') return builtIn;
+  const custom = database.customCases.find((item) => item.id === caseId);
+  return custom && custom.status === 'published' ? custom : null;
+}
+
+function generateJoinCode(existingCodes: Set<string>): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    let suffix = '';
+    for (let i = 0; i < 4; i += 1) {
+      suffix += chars[Math.floor(Math.random() * chars.length)];
+    }
+    const code = `TT-${suffix}`;
+    if (!existingCodes.has(code)) return code;
+  }
+  return `TT-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+}
+
+function requireActiveTeacher(database: DummyDatabase): TeacherAccount {
+  if (!database.activeTeacherId) {
+    throw new RepositoryError('unauthorized', 'Silakan masuk sebagai guru terlebih dahulu.');
+  }
+  const found = database.teacherAccounts.find((acc) => acc.id === database.activeTeacherId);
+  if (!found) {
+    throw new RepositoryError('unauthorized', 'Sesi guru tidak ditemukan. Silakan masuk ulang.');
+  }
+  return toTeacherAccount(found);
 }
 
 export function createDummyRepository(options: DummyRepositoryOptions = {}): Repository {
@@ -85,12 +142,66 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
 
   return {
     async listCases() {
-      return CASES.filter((storyCase) => storyCase.status === 'published');
+      return listPublishedCases(read());
     },
 
     async getCaseById(caseId) {
-      const found = getCaseById(caseId);
-      return found && found.status === 'published' ? found : null;
+      return findPublishedCase(read(), caseId);
+    },
+
+    async listCaseProgress(caseIds?: string[]): Promise<CaseProgressSummary[]> {
+      const database = read();
+      const studentId = getActiveStudentId(database);
+      const published = listPublishedCases(database);
+      const filtered = caseIds
+        ? published.filter((storyCase) => caseIds.includes(storyCase.id))
+        : published;
+
+      return filtered.map((storyCase) => {
+        const studentAttempts = database.attempts.filter(
+          (attempt) => attempt.studentId === studentId && attempt.caseId === storyCase.id,
+        );
+        const completed = studentAttempts.filter((attempt) => attempt.status === 'completed');
+        const active = studentAttempts.find((attempt) => attempt.status === 'in_progress');
+        const discovered = new Set(
+          completed.map((attempt) => attempt.endingId).filter((id): id is string => Boolean(id)),
+        );
+
+        const status: CaseProgressSummary['status'] =
+          completed.length > 0 ? 'completed' : active ? 'in_progress' : 'not_started';
+
+        return {
+          caseId: storyCase.id,
+          status,
+          discoveredEndings: discovered.size,
+          totalEndings: storyCase.endings.length,
+        };
+      });
+    },
+
+    async saveCustomCase(storyCase: Case): Promise<Case> {
+      const database = read();
+      if (getCaseById(storyCase.id)) {
+        throw new RepositoryError(
+          'invalid_case',
+          'ID kasus bentrok dengan kasus bawaan. Gunakan judul atau ID lain.',
+        );
+      }
+
+      const issues = validateStory(storyCase);
+      if (issues.length > 0) {
+        throw new RepositoryError('invalid_case', issues[0].message);
+      }
+
+      const existingIndex = database.customCases.findIndex((item) => item.id === storyCase.id);
+      if (existingIndex >= 0) {
+        database.customCases[existingIndex] = storyCase;
+      } else {
+        database.customCases.push(storyCase);
+      }
+
+      write(database);
+      return storyCase;
     },
 
     async getActiveAttempt(caseId) {
@@ -101,21 +212,31 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
       return findLatestAttempt(read(), caseId);
     },
 
-    async startAttempt(caseId) {
+    async startAttempt(caseId, assignmentId = null) {
       const database = read();
+      const studentId = getActiveStudentId(database);
 
-      const storyCase = getCaseById(caseId);
-      if (!storyCase || storyCase.status !== 'published') {
+      const storyCase = findPublishedCase(database, caseId);
+      if (!storyCase) {
         throw new RepositoryError('not_found', 'Kasus tidak ditemukan.');
       }
 
-      // Idempoten: refresh tidak boleh membuat permainan ganda.
       const active = findActiveAttempt(database, caseId);
       if (active) return active;
 
+      const resolvedAssignmentId =
+        assignmentId ??
+        (database.studentSession
+          ? (database.assignments.find(
+              (a) =>
+                a.classId === database.studentSession?.classId &&
+                a.caseId === caseId &&
+                a.status === 'active',
+            )?.id ?? null)
+          : null);
+
       const previousAttempts = database.attempts.filter(
-        (attempt) =>
-          attempt.studentId === CURRENT_STUDENT_ID && attempt.caseId === caseId,
+        (attempt) => attempt.studentId === studentId && attempt.caseId === caseId,
       );
       const attemptNumber =
         previousAttempts.reduce((highest, attempt) => Math.max(highest, attempt.attemptNumber), 0) +
@@ -123,9 +244,9 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
 
       const attempt: Attempt = {
         id: generateId(),
-        assignmentId: null,
+        assignmentId: resolvedAssignmentId,
         caseId,
-        studentId: CURRENT_STUDENT_ID,
+        studentId,
         attemptNumber,
         status: 'in_progress',
         flags: {},
@@ -149,8 +270,9 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
 
     async submitAnswer(input: SubmitAnswerInput): Promise<SubmitAnswerResult> {
       const database = read();
+      const studentId = getActiveStudentId(database);
       const attemptIndex = database.attempts.findIndex(
-        (item) => item.id === input.attemptId && item.studentId === CURRENT_STUDENT_ID,
+        (item) => item.id === input.attemptId && item.studentId === studentId,
       );
 
       if (attemptIndex === -1) {
@@ -187,7 +309,7 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
         throw new RepositoryError('invalid_reason', reasonValidation.message);
       }
 
-      const storyCase = getCaseById(attempt.caseId);
+      const storyCase = findPublishedCase(database, attempt.caseId);
       if (!storyCase) {
         throw new RepositoryError('not_found', 'Kasus tidak ditemukan.');
       }
@@ -236,8 +358,9 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
 
     async saveReflection(attemptId: string, reflection: Reflection): Promise<Attempt> {
       const database = read();
+      const studentId = getActiveStudentId(database);
       const attemptIndex = database.attempts.findIndex(
-        (item) => item.id === attemptId && item.studentId === CURRENT_STUDENT_ID,
+        (item) => item.id === attemptId && item.studentId === studentId,
       );
 
       if (attemptIndex === -1) {
@@ -257,7 +380,7 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
       if (changeReason.length < 10 || nextConsideration.length < 10) {
         throw new RepositoryError(
           'invalid_reflection',
-          'Tuliskan refleksimu minimal 10 karakter.',
+          'Tuliskan alasan refleksi dan hal yang akan dipertimbangkan minimal 10 karakter.',
         );
       }
 
@@ -273,6 +396,440 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
       database.attempts[attemptIndex] = updatedAttempt;
       write(database);
       return updatedAttempt;
+    },
+
+    // -----------------------------------------------------------------------
+    // Autentikasi Guru (Single Login)
+    // -----------------------------------------------------------------------
+    async getTeacherSession() {
+      const database = read();
+      if (!database.activeTeacherId) return null;
+      const found = database.teacherAccounts.find((acc) => acc.id === database.activeTeacherId);
+      return found ? toTeacherAccount(found) : null;
+    },
+
+    async loginTeacher(email, password) {
+      const database = read();
+      const normalized = email.trim().toLowerCase();
+      const found = database.teacherAccounts.find(
+        (acc) => acc.email.toLowerCase() === normalized && acc.password === password,
+      );
+      if (!found) {
+        throw new RepositoryError('invalid_credentials', 'Email atau kata sandi guru tidak cocok.');
+      }
+      database.activeTeacherId = found.id;
+      write(database);
+      return toTeacherAccount(found);
+    },
+
+    async loginDemoTeacher() {
+      const database = read();
+      const demo =
+        database.teacherAccounts.find((acc) => acc.id === DEMO_TEACHER_ID) ??
+        database.teacherAccounts.find((acc) => acc.email === DEMO_TEACHER_EMAIL);
+      if (!demo) {
+        throw new RepositoryError('not_found', 'Akun guru demo tidak tersedia.');
+      }
+      database.activeTeacherId = demo.id;
+      write(database);
+      return toTeacherAccount(demo);
+    },
+
+    async registerTeacher(displayName, email, password) {
+      const database = read();
+      const cleanName = displayName.trim();
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (cleanName.length < 2) {
+        throw new RepositoryError('invalid_credentials', 'Nama guru minimal 2 karakter.');
+      }
+      if (!normalizedEmail.includes('@')) {
+        throw new RepositoryError('invalid_credentials', 'Format email tidak valid.');
+      }
+      if (password.length < 6) {
+        throw new RepositoryError('invalid_credentials', 'Kata sandi minimal 6 karakter.');
+      }
+      if (database.teacherAccounts.some((acc) => acc.email.toLowerCase() === normalizedEmail)) {
+        throw new RepositoryError('invalid_credentials', 'Email sudah terdaftar sebagai guru.');
+      }
+
+      const id = generateId();
+      const createdAt = timestamp();
+      const account = {
+        id,
+        displayName: cleanName,
+        email: normalizedEmail,
+        password,
+      };
+      database.teacherAccounts.push(account);
+      database.profiles.push({
+        id,
+        displayName: cleanName,
+        role: 'teacher',
+        createdAt,
+      });
+      database.activeTeacherId = id;
+      write(database);
+      return toTeacherAccount(account);
+    },
+
+    async logoutTeacher() {
+      const database = read();
+      database.activeTeacherId = null;
+      write(database);
+    },
+
+    // -----------------------------------------------------------------------
+    // Sesi Kelas Siswa (Tanpa Login — Kode Kelas + Nama Panggilan)
+    // -----------------------------------------------------------------------
+    async getStudentSession() {
+      return read().studentSession;
+    },
+
+    async joinClassByCode(joinCode, displayName) {
+      const database = read();
+      const cleanCode = joinCode.trim().toUpperCase();
+      const cleanName = displayName.trim();
+
+      if (cleanName.length < 2) {
+        throw new RepositoryError('invalid_class', 'Nama panggilan minimal 2 karakter.');
+      }
+
+      const classroom = database.classes.find((c) => c.joinCode.toUpperCase() === cleanCode);
+      if (!classroom) {
+        throw new RepositoryError(
+          'not_found',
+          'Kode kelas tidak ditemukan. Periksa kembali kode dari gurumu.',
+        );
+      }
+
+      // Gunakan kembali sesi jika nama sama di kelas yang sama agar progres tidak hilang.
+      const existingSession = database.studentSession;
+      const studentId =
+        existingSession &&
+        existingSession.classId === classroom.id &&
+        existingSession.displayName.toLowerCase() === cleanName.toLowerCase()
+          ? existingSession.studentId
+          : generateId();
+
+      const alreadyMember = database.members.some(
+        (m) => m.classId === classroom.id && m.studentId === studentId,
+      );
+      if (!alreadyMember) {
+        const createdAt = timestamp();
+        if (!database.profiles.some((p) => p.id === studentId)) {
+          database.profiles.push({
+            id: studentId,
+            displayName: cleanName,
+            role: 'student',
+            createdAt,
+          });
+        }
+        database.members.push({
+          id: generateId(),
+          classId: classroom.id,
+          studentId,
+          joinedAt: createdAt,
+        });
+      }
+
+      const session: StudentSession = {
+        studentId,
+        displayName: cleanName,
+        classId: classroom.id,
+        className: classroom.name,
+        joinCode: classroom.joinCode,
+      };
+      database.studentSession = session;
+      write(database);
+      return session;
+    },
+
+    async leaveClassSession() {
+      const database = read();
+      database.studentSession = null;
+      write(database);
+    },
+
+    async listClassCases(classId) {
+      const database = read();
+      const activeAssignments = database.assignments.filter(
+        (a) => a.classId === classId && a.status === 'active',
+      );
+      return activeAssignments.flatMap((assignment) => {
+        const storyCase = findPublishedCase(database, assignment.caseId);
+        return storyCase ? [{ storyCase, assignment }] : [];
+      });
+    },
+
+    // -----------------------------------------------------------------------
+    // Dashboard Guru
+    // -----------------------------------------------------------------------
+    async listTeacherClasses(): Promise<ClassSummary[]> {
+      const database = read();
+      const teacher = requireActiveTeacher(database);
+
+      const teacherClasses = database.classes.filter((c) => c.teacherId === teacher.id);
+      return teacherClasses.map((classroom) => {
+        const assignments = database.assignments.filter(
+          (a) => a.classId === classroom.id && a.status === 'active',
+        );
+        const members = database.members.filter((m) => m.classId === classroom.id);
+        const memberIds = new Set(members.map((m) => m.studentId));
+        const assignmentIds = new Set(assignments.map((a) => a.id));
+
+        const completedStudents = new Set(
+          database.attempts
+            .filter(
+              (att) =>
+                att.status === 'completed' &&
+                memberIds.has(att.studentId) &&
+                (att.assignmentId ? assignmentIds.has(att.assignmentId) : true),
+            )
+            .map((att) => att.studentId),
+        );
+
+        return {
+          classroom,
+          assignments,
+          memberCount: members.length,
+          completedCount: completedStudents.size,
+        };
+      });
+    },
+
+    async createClass(name, caseIds) {
+      const database = read();
+      const teacher = requireActiveTeacher(database);
+      const cleanName = name.trim();
+
+      if (cleanName.length < 3) {
+        throw new RepositoryError('invalid_class', 'Nama kelas minimal 3 karakter.');
+      }
+      if (caseIds.length === 0) {
+        throw new RepositoryError('invalid_class', 'Pilih minimal satu cerita untuk kelas ini.');
+      }
+
+      const existingCodes = new Set(database.classes.map((c) => c.joinCode.toUpperCase()));
+      const createdAt = timestamp();
+      const classroom: Class = {
+        id: generateId(),
+        teacherId: teacher.id,
+        name: cleanName,
+        joinCode: generateJoinCode(existingCodes),
+        createdAt,
+      };
+
+      const assignments: Assignment[] = caseIds.map((caseId) => ({
+        id: generateId(),
+        classId: classroom.id,
+        caseId,
+        assignedBy: teacher.id,
+        startAt: createdAt,
+        dueAt: null,
+        status: 'active',
+        createdAt,
+      }));
+
+      database.classes.push(classroom);
+      database.assignments.push(...assignments);
+      write(database);
+
+      return {
+        classroom,
+        assignments,
+        memberCount: 0,
+        completedCount: 0,
+      };
+    },
+
+    async updateClassAssignments(classId, caseIds) {
+      const database = read();
+      const teacher = requireActiveTeacher(database);
+
+      const classroom = database.classes.find(
+        (c) => c.id === classId && c.teacherId === teacher.id,
+      );
+      if (!classroom) {
+        throw new RepositoryError('not_found', 'Kelas tidak ditemukan.');
+      }
+      if (caseIds.length === 0) {
+        throw new RepositoryError('invalid_class', 'Pilih minimal satu cerita aktif.');
+      }
+
+      const selectedSet = new Set(caseIds);
+      const createdAt = timestamp();
+
+      // Nonaktifkan assignment lama yang tidak lagi dipilih.
+      for (const assignment of database.assignments) {
+        if (assignment.classId !== classId) continue;
+        assignment.status = selectedSet.has(assignment.caseId) ? 'active' : 'closed';
+      }
+
+      // Tambahkan assignment baru untuk cerita yang belum ada.
+      const existingCaseIds = new Set(
+        database.assignments.filter((a) => a.classId === classId).map((a) => a.caseId),
+      );
+      for (const caseId of caseIds) {
+        if (existingCaseIds.has(caseId)) continue;
+        database.assignments.push({
+          id: generateId(),
+          classId,
+          caseId,
+          assignedBy: teacher.id,
+          startAt: createdAt,
+          dueAt: null,
+          status: 'active',
+          createdAt,
+        });
+      }
+
+      write(database);
+      return database.assignments.filter((a) => a.classId === classId && a.status === 'active');
+    },
+
+    async getClassAnalytics(classId, caseId): Promise<ClassCaseAnalytics> {
+      const database = read();
+      const teacher = requireActiveTeacher(database);
+
+      const classroom = database.classes.find(
+        (c) => c.id === classId && c.teacherId === teacher.id,
+      );
+      if (!classroom) {
+        throw new RepositoryError('not_found', 'Kelas tidak ditemukan.');
+      }
+
+      const storyCase = findPublishedCase(database, caseId);
+      if (!storyCase) {
+        throw new RepositoryError('not_found', 'Kasus tidak ditemukan.');
+      }
+
+      const members = database.members.filter((m) => m.classId === classId);
+      const memberIds = new Set(members.map((m) => m.studentId));
+      const profileMap = new Map(database.profiles.map((p) => [p.id, p.displayName]));
+
+      // Ambil attempt pertama yang selesai per siswa di kelas ini untuk kasus ini.
+      const firstCompletedByStudent = new Map<string, Attempt>();
+      const sortedAttempts = database.attempts
+        .filter(
+          (att) =>
+            att.caseId === caseId &&
+            att.status === 'completed' &&
+            memberIds.has(att.studentId),
+        )
+        .sort((a, b) => a.attemptNumber - b.attemptNumber);
+
+      for (const attempt of sortedAttempts) {
+        if (!firstCompletedByStudent.has(attempt.studentId)) {
+          firstCompletedByStudent.set(attempt.studentId, attempt);
+        }
+      }
+
+      const completedAttempts = [...firstCompletedByStudent.values()];
+      const completedCount = completedAttempts.length;
+
+      const endingCounts = new Map<string, number>();
+      for (const attempt of completedAttempts) {
+        if (!attempt.endingId) continue;
+        endingCounts.set(attempt.endingId, (endingCounts.get(attempt.endingId) ?? 0) + 1);
+      }
+
+      const endingDistribution = storyCase.endings.map((ending) => {
+        const count = endingCounts.get(ending.id) ?? 0;
+        const percentage = completedCount > 0 ? Math.round((count / completedCount) * 100) : 0;
+        return {
+          endingId: ending.id,
+          endingTitle: ending.title,
+          count,
+          percentage,
+        };
+      });
+
+      const completedAttemptIds = new Set(completedAttempts.map((a) => a.id));
+      const relevantAnswers = database.answers.filter((ans) =>
+        completedAttemptIds.has(ans.attemptId),
+      );
+
+      const sceneChoiceStats = storyCase.scenes.map((scene) => {
+        const sceneAnswers = relevantAnswers.filter((ans) => ans.sceneId === scene.id);
+        const totalAnswers = sceneAnswers.length;
+        const choices = scene.choices.map((choice) => {
+          const count = sceneAnswers.filter((ans) => ans.choiceId === choice.id).length;
+          const percentage = totalAnswers > 0 ? Math.round((count / totalAnswers) * 100) : 0;
+          return {
+            choiceId: choice.id,
+            choiceText: choice.text,
+            count,
+            percentage,
+          };
+        });
+        return {
+          sceneId: scene.id,
+          sceneTitle: scene.title,
+          totalAnswers,
+          choices,
+        };
+      });
+
+      const feedbackByAttempt = new Map(database.feedbacks.map((fb) => [fb.attemptId, fb]));
+      const studentReflections: StudentReflectionItem[] = completedAttempts.map((attempt) => {
+        const ending = storyCase.endings.find((e) => e.id === attempt.endingId);
+        return {
+          attemptId: attempt.id,
+          studentName: profileMap.get(attempt.studentId) ?? 'Siswa',
+          endingId: attempt.endingId,
+          endingTitle: ending?.title ?? 'Selesai',
+          reflection: attempt.reflection,
+          completedAt: attempt.completedAt,
+          feedback: feedbackByAttempt.get(attempt.id) ?? null,
+        };
+      });
+
+      return {
+        classroom,
+        storyCase,
+        totalStudents: members.length,
+        completedStudents: completedCount,
+        endingDistribution,
+        sceneChoiceStats,
+        studentReflections,
+      };
+    },
+
+    async saveFeedback(attemptId, content) {
+      const database = read();
+      const teacher = requireActiveTeacher(database);
+      const cleanContent = content.trim();
+
+      if (cleanContent.length < 3) {
+        throw new RepositoryError('invalid_reflection', 'Komentar feedback minimal 3 karakter.');
+      }
+
+      const existingIndex = database.feedbacks.findIndex((fb) => fb.attemptId === attemptId);
+      const nowIso = timestamp();
+
+      if (existingIndex >= 0) {
+        const updated: Feedback = {
+          ...database.feedbacks[existingIndex],
+          content: cleanContent,
+          updatedAt: nowIso,
+        };
+        database.feedbacks[existingIndex] = updated;
+        write(database);
+        return updated;
+      }
+
+      const created: Feedback = {
+        id: generateId(),
+        attemptId,
+        teacherId: teacher.id,
+        content: cleanContent,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      database.feedbacks.push(created);
+      write(database);
+      return created;
     },
   };
 }

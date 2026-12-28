@@ -1,8 +1,10 @@
-import { Mascot, type MascotMood } from '@/components/ui/Mascot';
+import { CharacterAvatar } from '@/components/story/ChatMessages';
+import { type MascotMood } from '@/components/ui/Mascot';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { cn } from '@/lib/cn';
 
 interface ActorPanelProps {
+  speakerName?: string;
   talaMood?: MascotMood;
   talaStatus: string;
   userStatus: string;
@@ -11,11 +13,11 @@ interface ActorPanelProps {
 }
 
 /**
- * Dua aktor yang menemani obrolan: Tala di sisi cerita dan siswa sebagai
- * pengambil keputusan. Di desktop tampil menempel di kolom kiri; di ponsel
- * menjadi strip ringkas dua kolom di atas percakapan.
+ * Dua aktor yang tampil di sisi obrolan: tokoh cerita yang sedang berbicara
+ * (atau Tala sebagai pemandu) dan siswa dalam sudut pandang orang pertama.
  */
 export function ActorPanel({
+  speakerName,
   talaMood = 'idle',
   talaStatus,
   userStatus,
@@ -24,6 +26,8 @@ export function ActorPanel({
 }: ActorPanelProps) {
   const talaActive = activeActor === 'tala';
   const userActive = activeActor === 'user';
+  const currentSpeaker = speakerName?.trim() || 'Tala';
+  const isTala = currentSpeaker.toLowerCase() === 'tala';
 
   return (
     <aside
@@ -44,28 +48,16 @@ export function ActorPanel({
             talaActive ? 'bg-peach/35' : 'bg-canvas',
           )}
         >
-          <div
-            aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-surface shadow-soft lg:size-28 lg:rounded-card lg:p-2.5"
-          >
-            <Mascot
-              mood={talaMood}
-              size="xs"
-              className="animate-float lg:hidden"
-            />
-            <Mascot
-              mood={talaMood}
-              size="md"
-              className="hidden animate-float lg:block"
-            />
-          </div>
+          <CharacterAvatar name={currentSpeaker} mood={talaMood} size="lg" />
           <div className="min-w-0 lg:w-full">
             <p className="hidden text-[10px] font-extrabold tracking-[0.14em] text-primary uppercase lg:block">
-              Aktor 1
+              Lawan Bicara
             </p>
-            <p className="text-sm font-extrabold text-ink lg:mt-1 lg:text-lg">Tala</p>
+            <p className="truncate text-sm font-extrabold text-ink lg:mt-1 lg:text-base">
+              {currentSpeaker}
+            </p>
             <p className="hidden text-xs font-semibold text-ink-soft sm:block lg:mt-0.5">
-              Pemandu cerita
+              {isTala ? 'Pemandu cerita' : 'Tokoh cerita'}
             </p>
             <p
               className={cn(
@@ -92,7 +84,7 @@ export function ActorPanel({
           </div>
           <div className="min-w-0 lg:w-full">
             <p className="hidden text-[10px] font-extrabold tracking-[0.14em] text-primary uppercase lg:block">
-              Aktor 2
+              Sudut Pandangmu
             </p>
             <p className="text-sm font-extrabold text-ink lg:mt-1 lg:text-lg">Kamu</p>
             <p className="hidden text-xs font-semibold text-ink-soft sm:block lg:mt-0.5">

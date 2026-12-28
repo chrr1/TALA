@@ -28,6 +28,22 @@ export const informasiTanpaSumberCase: Case = {
       title: 'Tangkapan Layar di Grup Kelas',
       content:
         'Malam sebelum hari sekolah, grup kelas ramai. Raka mengirim tangkapan layar berisi pengumuman bahwa sekolah libur besok karena rapat guru. Gambar itu tidak mencantumkan nama situs, akun resmi, atau tanda tangan siapa pun. Beberapa teman langsung bersorak dan berencana tidur larut. Ada juga yang ragu dan menunggumu ikut berkomentar. Ponselmu terus bergetar. Kamu belum tahu apakah informasi itu benar, tetapi semua orang seolah sudah menganggapnya pasti.',
+      speakerName: 'Raka (Teman Sekelas)',
+      speakerPrompt: 'Eh, besok beneran libur kan? Kamu mau ikut info ini atau cek dulu?',
+      groupMessages: [
+        {
+          sender: 'Raka',
+          text: 'Woy! Besok sekolah libur gara-gara rapat guru nih, lihat screenshot pengumumannya!',
+        },
+        {
+          sender: 'Salsa',
+          text: 'Asikkk! Aku mau begadang main game ah malam ini. Eh tapi kok nggak ada logo sekolahnya ya?',
+        },
+        {
+          sender: 'Raka',
+          text: 'Ya elah tinggal percaya aja. Kalau kamu gimana, mau diterusin ke grup sebelah atau cek dulu?',
+        },
+      ],
       choices: [
         {
           id: 's1-teruskan',
@@ -130,6 +146,18 @@ export const informasiTanpaSumberCase: Case = {
       title: 'Kabar Resmi',
       content:
         'Kanal resmi sekolah akhirnya diperbarui. Pengumuman itu menyatakan sekolah tetap masuk seperti biasa besok, dan mengingatkan siswa agar tidak mudah percaya pada tangkapan layar tanpa sumber. Bu Sinta juga membalas pesanmu: gambar yang beredar adalah pengumuman lama yang diedit. Kini kamu tahu informasi sebenarnya. Di grup kelas, masih ada teman yang berencana tidak berangkat karena mengira sekolah libur. Kamu melihat ponsel di tanganmu dan tahu informasi yang benar ini bisa membantu mereka.',
+      speakerName: 'Bu Sinta (Wali Kelas)',
+      speakerPrompt: 'Pengumuman resmi sudah keluar: besok tetap masuk. Kamu mau sampaikan ke grup kelas?',
+      groupMessages: [
+        {
+          sender: 'Bu Sinta (Wali Kelas)',
+          text: 'Anak-anak, gambar yang beredar itu pengumuman tahun lalu yang diedit. Besok sekolah tetap masuk seperti biasa.',
+        },
+        {
+          sender: 'Salsa',
+          text: 'Lho di grup sebelah masih banyak yang ngira libur tuh! Kamu mau kasih link resminya ke grup?',
+        },
+      ],
       choices: [
         {
           id: 's3-bagikan-tautan',
