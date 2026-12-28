@@ -11,7 +11,7 @@ import { ArrowLeftIcon, FlagIcon, RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage, type SubmitAnswerResult } from '@/data/repository';
 import { findEnding, findScene, getAvailableChoices } from '@/engine/storyEngine';
 import { useRepository } from '@/state/repositoryContext';
-import type { Answer, Attempt, Case } from '@/types/models';
+import type { Answer, Attempt, Case, Reflection } from '@/types/models';
 
 type PlayerState =
   | { status: 'loading' }
@@ -19,7 +19,7 @@ type PlayerState =
   | { status: 'not-found' }
   | { status: 'intro'; storyCase: Case }
   | { status: 'playing'; storyCase: Case; attempt: Attempt; answers: Answer[] }
-  | { status: 'completed'; storyCase: Case; attempt: Attempt };
+  | { status: 'completed'; storyCase: Case; attempt: Attempt; answers: Answer[] };
 
 function findLastConsequence(
   storyCase: Case,
@@ -83,7 +83,9 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
         }
 
         if (latest && latest.status === 'completed') {
-          setPlayer({ status: 'completed', storyCase, attempt: latest });
+          const answers = await repository.listAnswers(latest.id);
+          if (requestId !== requestIdRef.current) return;
+          setPlayer({ status: 'completed', storyCase, attempt: latest, answers });
           return;
         }
 
@@ -157,7 +159,12 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
     setIsReasonReady(false);
 
     if (result.attempt.status === 'completed') {
-      setPlayer({ status: 'completed', storyCase, attempt: result.attempt });
+      setPlayer({
+        status: 'completed',
+        storyCase,
+        attempt: result.attempt,
+        answers: [...answers, result.answer],
+      });
       return;
     }
 
@@ -167,6 +174,12 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
       attempt: result.attempt,
       answers: [...answers, result.answer],
     });
+  };
+
+  const handleSaveReflection = async (reflection: Reflection): Promise<void> => {
+    if (player.status !== 'completed') return;
+    const updatedAttempt = await repository.saveReflection(player.attempt.id, reflection);
+    setPlayer({ ...player, attempt: updatedAttempt });
   };
 
   if (player.status === 'loading') {
@@ -245,9 +258,12 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
         <StoryEnding
           storyCase={player.storyCase}
           ending={ending}
+          attempt={player.attempt}
+          answers={player.answers}
           headingRef={headingRef}
           isStarting={isStarting}
           startError={startError}
+          onSaveReflection={handleSaveReflection}
           onReplay={handleStart}
         />
       </SiteLayout>
@@ -309,19 +325,20 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
             </span>
           </div>
 
-          {/* Panggung maskot di tengah atas */}
-          <div className="mt-4 flex flex-col items-center rounded-card border-2 border-ink bg-surface px-5 py-6 text-center shadow-soft sm:py-7">
-            <div className="grid size-32 place-items-center rounded-card border-2 border-ink bg-surface p-3 shadow-soft sm:size-40">
-              <Mascot
-                mood={isReasonReady ? 'encouraging' : 'thinking'}
-                size="lg"
-                className="animate-float size-26 sm:size-32"
-              />
-            </div>
-            <p className="mt-3 inline-flex items-center rounded-lg border-2 border-ink bg-peach px-3 py-1 text-xs font-extrabold text-ink">
-              {isReasonReady
-                ? 'Alasanmu sudah siap! Tinggal kirim keputusan.'
-                : 'Tala sedang menyimak pertimbanganmu…'}
+          {/* Kotak paragraf pembuka singkat */}
+          <div className="mt-4 rounded-card border-2 border-ink bg-surface p-5 sm:p-6">
+            <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
+              Situasi awal
+            </p>
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="mt-1 text-xl font-extrabold tracking-tight text-ink outline-none sm:text-2xl"
+            >
+              {scene.title}
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
+              {scene.content}
             </p>
           </div>
 
@@ -332,20 +349,20 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
             />
           ) : null}
 
-          {/* Kotak deskripsi memanjang di bawah maskot */}
-          <div className="mt-5 rounded-card border-2 border-ink bg-surface p-5 sm:p-6">
-            <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
-              Situasi saat ini
-            </p>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="mt-1 text-xl font-extrabold tracking-tight text-ink outline-none sm:text-2xl"
-            >
-              {scene.title}
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
-              {scene.content}
+          {/* Panggung percakapan Aktor 1 (NPC) di tengah */}
+          <div className="mt-5 flex flex-col items-center rounded-card border-2 border-ink bg-surface px-5 py-6 text-center shadow-soft sm:py-7">
+            <div className="grid size-28 place-items-center rounded-card border-2 border-ink bg-surface p-2.5 shadow-soft sm:size-36">
+              <Mascot
+                mood={isReasonReady ? 'encouraging' : 'thinking'}
+                size="lg"
+                className="animate-float size-22 sm:size-28"
+              />
+            </div>
+            <span className="mt-3 inline-flex items-center rounded-md border-2 border-ink bg-peach px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-ink uppercase">
+              Aktor 1 · {scene.speakerName ?? 'Tala'}
+            </span>
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed font-bold text-ink sm:text-base">
+              “{scene.speakerPrompt ?? 'Menurutmu, langkah apa yang paling tepat kamu ambil di situasi ini?'}”
             </p>
           </div>
 

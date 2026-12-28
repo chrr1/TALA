@@ -28,7 +28,12 @@ describe('data cerita "Sungai Hitam di Desa Kami"', () => {
     ]);
   });
 
-  it.each(sungaiHitamCase.scenes.map((scene) => [scene.id, scene.content] as const))(
+  it.each(
+    sungaiHitamCase.scenes.map(
+      (scene) =>
+        [scene.id, [scene.content, scene.speakerPrompt].filter(Boolean).join(' ')] as const,
+    ),
+  )(
     'narasi adegan %s terdiri dari 60–100 kata',
     (id, content) => {
       const words = countWords(content);

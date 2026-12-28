@@ -33,7 +33,10 @@ export const sungaiHitamCase: Case = {
       id: 'S1',
       title: 'Video Viral',
       content:
-        'Desa Kaliwangi mendadak ramai. Sebuah video memperlihatkan air Sungai Kaliwangi yang hitam pekat, lalu menyebut pabrik tahu Pak Darto sebagai penyebabnya. Video itu sudah dibagikan ratusan kali di grup kelas dan media sosial. Padahal, pabrik tahu itu mempekerjakan dua puluh warga desa, termasuk ibumu. Belum ada yang memeriksa apakah tuduhan dalam video itu benar. Kamu memegang ponsel, melihat notifikasi terus bermunculan, dan harus memutuskan sikapmu sekarang.',
+        'Desa Kaliwangi mendadak ramai. Sebuah video memperlihatkan air Sungai Kaliwangi yang hitam pekat, lalu menyebut pabrik tahu Pak Darto sebagai penyebabnya. Padahal, pabrik tahu itu mempekerjakan dua puluh warga desa, termasuk ibumu, dan belum ada pemeriksaan resmi.',
+      speakerName: 'Riko (Teman Sekelas)',
+      speakerPrompt:
+        'Eh, kamu sudah lihat video sungai hitam yang viral itu? Ramai banget di grup kelas. Menurutmu kita ikut sebarkan sekarang biar cepat ditindak, atau bagaimana?',
       choices: [
         {
           id: 's1-sebarkan-video',
@@ -66,7 +69,10 @@ export const sungaiHitamCase: Case = {
       id: 'S2A',
       title: 'Pabrik Disegel',
       content:
-        'Video yang kamu sebarkan mendapat tanggapan cepat. Petugas datang, memeriksa singkat, lalu menyegel pabrik tahu Pak Darto. Warga mengira masalah selesai. Namun seminggu kemudian, sungai belum juga jernih. Ibu kini di rumah tanpa penghasilan, dan beberapa tetangga mulai menyalahkanmu karena ikut menyebarkan video. Di sisi lain, warga yang dulu mendukungmu kini bingung mencari penyebab lain. Kamu berdiri di tepi sungai yang masih hitam dan harus menentukan langkah berikutnya.',
+        'Petugas datang memeriksa singkat lalu menyegel pabrik tahu Pak Darto setelah video itu menyebar luas. Namun seminggu kemudian, air Sungai Kaliwangi tetap hitam pekat dan ibumu kini terpaksa dirumahkan tanpa penghasilan.',
+      speakerName: 'Tetangga Sebelah',
+      speakerPrompt:
+        'Lihat tuh, pabrik Pak Darto sudah disegel petugas tapi air sungainya masih hitam juga sampai sekarang. Katanya kamu ikut menyebarkan videonya di grup kelas kita. Sekarang langkahmu mau apa?',
       choices: [
         {
           id: 's2a-desak-tutup',
@@ -90,7 +96,10 @@ export const sungaiHitamCase: Case = {
       id: 'S2B',
       title: 'Gatal di Tepi Sungai',
       content:
-        'Kamu memilih diam. Membiarkan video itu berlalu terasa paling aman bagi pekerjaan ibu. Namun dua minggu kemudian, keluhan mulai muncul. Beberapa warga mengeluh kulit gatal setelah mencuci di sungai. Dika, anak Bu Rini yang baru berumur tujuh tahun, demam dan biduran setelah bermain di tepi air. Kini Bu Rini menangis di depan rumahmu, bertanya apakah sungai itu berbahaya. Kata-katamu tertahan. Kamu tahu sesuatu harus dilakukan, tetapi masih takut dampaknya bagi pekerjaan ibu.',
+        'Dua minggu setelah kamu memilih diam, keluhan warga mulai bermunculan di desa. Beberapa orang mengalami kulit gatal setelah mencuci di sungai, dan Dika yang baru berumur tujuh tahun demam setelah bermain di tepi air.',
+      speakerName: 'Bu Rini (Tetangga)',
+      speakerPrompt:
+        'Nak, Dika sakit setelah main di tepi sungai tadi sore. Menurutmu air sungai ini sebenarnya berbahaya untuk warga atau tidak? Aku bingung harus melapor ke siapa sekarang.',
       choices: [
         {
           id: 's2b-tetap-diam',
@@ -113,7 +122,10 @@ export const sungaiHitamCase: Case = {
       id: 'S2C',
       title: 'Dituduh Membela Pabrik',
       content:
-        'Kamu memilih mengumpulkan bukti sebelum bersikap. Namun belum sampai bukti lengkap, kabar itu sudah tersebar. Di grup kelas, ada yang menuduhmu sebagai anak pemilik pabrik, padahal jelas tidak. Ada pula yang menyebutmu pembela pencemar karena tidak ikut menyebarkan video. Beberapa teman menjauh, dan pandangan mereka terasa menyakitkan. Kamu tahu pabrik memang perlu diperiksa, tetapi menuduh tanpa bukti juga tidak adil. Sekarang kamu harus memilih cara menjelaskan sikapmu kepada orang lain.',
+        'Kamu memilih mengumpulkan bukti dulu sebelum bersikap, tetapi kabar di grup kelas telanjur simpang siur. Sebagian teman menuduhmu membela pencemar sungai karena kamu tidak ikut menyebarkan video viral itu.',
+      speakerName: 'Riko (Teman Sekelas)',
+      speakerPrompt:
+        'Kok kamu diam aja sih soal video pabrik tahu itu? Banyak teman di grup kelas yang ngira kamu belain pabrik karena ibumu kerja di sana. Kamu mau ngapain sekarang buat jelasinnya?',
       choices: [
         {
           id: 's2c-temui-pak-darto',
@@ -135,7 +147,10 @@ export const sungaiHitamCase: Case = {
       id: 'S3',
       title: 'Hasil Uji Air',
       content:
-        'Bersama beberapa warga dan guru IPA, kamu mengirim sampel air ke laboratorium sekolah. Hasilnya mengejutkan. Air Sungai Kaliwangi memang tercemar, tetapi bukan hanya dari pabrik tahu. Ada saluran lain dari peternakan ayam dan bengkel motor di hulu yang juga membuang limbah. Warga terbelah: sebagian ingin pabrik langsung ditutup, sebagian ingin semua sumber diperiksa lebih dulu. Pak Darto menunggu keputusanmu, begitu pula warga yang mata pencahariannya bergantung pada pabrik. Kamu memegang hasil uji air itu dan harus menentukan sikap.',
+        'Sampel air sungai yang dikirim bersama warga ke laboratorium sekolah menunjukkan fakta baru: pencemaran Sungai Kaliwangi bukan hanya berasal dari pabrik tahu, tetapi juga dari peternakan ayam dan bengkel motor di hulu.',
+      speakerName: 'Guru IPA & Warga',
+      speakerPrompt:
+        'Hasil uji airnya sudah keluar dan ternyata sumber limbahnya memang lebih dari satu tempat. Warga di desa ini masih terbelah pendapatnya. Menurutmu, tindakan yang paling adil sekarang apa?',
       choices: [
         {
           id: 's3-tutup-pabrik',
@@ -167,7 +182,10 @@ export const sungaiHitamCase: Case = {
       id: 'S4',
       title: 'Siapa yang Menanggung Biaya?',
       content:
-        'Pak Darto bersedia memperbaiki pengolahan limbah pabriknya dalam batas waktu yang disepakati. Namun ia membuka buku catatannya dengan wajah cemas. Membangun instalasi pengolahan air limbah membutuhkan biaya besar, sedangkan keuntungan pabrik tahu tidak sebesar yang dibayangkan warga. Jika semua biaya ditanggung sendiri, ia mungkin harus mengurangi pekerja. Warga dan pemerintah desa kini menunggu usulanmu. Kamu melihat ibu dan para pekerja lain duduk di barisan belakang, diam-diam menghitung nasib mereka.',
+        'Pak Darto bersedia memperbaiki instalasi pengolahan limbah pabriknya sesuai tenggat waktu, tetapi biayanya sangat besar bagi usaha kecil. Jika harus ditanggung sendiri, ia mungkin terpaksa mengurangi jumlah pekerja di pabrik.',
+      speakerName: 'Pak Darto (Pemilik Pabrik)',
+      speakerPrompt:
+        'Saya siap perbaiki pengolahan limbahnya sesuai batas waktu yang disepakati bersama, tapi dananya berat kalau ditanggung sendiri—bisa-bisa saya harus kurangi karyawan termasuk warga desa sini. Menurutmu jalan keluarnya paling tepat bagaimana?',
       choices: [
         {
           id: 's4-pemilik-menanggung',

@@ -3,10 +3,33 @@ import { ChoiceOption } from '@/components/story/ChoiceOption';
 import { Button } from '@/components/ui/Button';
 import { AlertIcon, ArrowRightIcon, CheckIcon, InfoIcon, RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage } from '@/data/repository';
-import { MIN_REASON_LENGTH, validateReason } from '@/engine/reason';
+import { cn } from '@/lib/cn';
 import type { Choice } from '@/types/models';
 
 const CHOICE_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+const QUICK_REASONS = [
+  {
+    id: 'bukti',
+    label: 'Butuh bukti dulu',
+    text: 'Aku ingin memastikan bukti dan sumbernya terlebih dahulu.',
+  },
+  {
+    id: 'dampak',
+    label: 'Pikirkan dampaknya',
+    text: 'Aku mempertimbangkan dampak keputusan ini bagi orang sekitar.',
+  },
+  {
+    id: 'dialog',
+    label: 'Dengar pihak lain',
+    text: 'Aku ingin mendengar penjelasan pihak lain sebelum menilai.',
+  },
+  {
+    id: 'aman',
+    label: 'Jaga situasi aman',
+    text: 'Aku memilih langkah yang paling aman agar masalah tidak meluas.',
+  },
+] as const;
 
 interface SceneFormProps {
   choices: Choice[];
@@ -15,7 +38,8 @@ interface SceneFormProps {
   onReload: () => void;
 }
 
-const CHOICE_ERROR = 'Pilih salah satu tindakan sebelum mengirim keputusan.';
+const CHOICE_ERROR = 'Pilih salah satu balasan (A, B, atau C) terlebih dahulu.';
+const REASON_ERROR = 'Ketuk satu alasan singkat sebelum melanjutkan cerita.';
 
 export function SceneForm({
   choices,
@@ -24,20 +48,25 @@ export function SceneForm({
   onReload,
 }: SceneFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const reasonRef = useRef<HTMLTextAreaElement>(null);
 
   const [choiceId, setChoiceId] = useState('');
-  const [reason, setReason] = useState('');
+  const [selectedReasonId, setSelectedReasonId] = useState('');
   const [hasAttempted, setHasAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const reasonCheck = validateReason(reason);
+  const selectedReason = QUICK_REASONS.find((item) => item.id === selectedReasonId);
   const choiceError = hasAttempted && !choiceId ? CHOICE_ERROR : undefined;
-  const reasonError = hasAttempted && !reasonCheck.valid ? reasonCheck.message : undefined;
+  const reasonError = hasAttempted && !selectedReason ? REASON_ERROR : undefined;
 
-  const handleSelect = (value: string) => {
+  const handleSelectChoice = (value: string) => {
     setChoiceId(value);
+    onReasonReadyChange?.(Boolean(value && selectedReasonId));
+  };
+
+  const handleSelectReason = (id: string) => {
+    setSelectedReasonId(id);
+    onReasonReadyChange?.(Boolean(choiceId && id));
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -45,14 +74,11 @@ export function SceneForm({
     if (isSubmitting) return;
 
     setHasAttempted(true);
-    const choiceMissing = choiceId.length === 0;
-    const reasonInvalid = !validateReason(reason).valid;
-
-    if (choiceMissing || reasonInvalid) {
-      if (choiceMissing) {
+    if (!choiceId || !selectedReason) {
+      if (!choiceId) {
         formRef.current?.querySelector<HTMLInputElement>('input[name="choice"]')?.focus();
       } else {
-        reasonRef.current?.focus();
+        formRef.current?.querySelector<HTMLButtonElement>('button[data-reason-chip]')?.focus();
       }
       return;
     }
@@ -60,7 +86,7 @@ export function SceneForm({
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      await onSubmit(choiceId, reason);
+      await onSubmit(choiceId, selectedReason.text);
     } catch (error) {
       setSubmitError(getErrorMessage(error));
       setIsSubmitting(false);
@@ -68,19 +94,24 @@ export function SceneForm({
   };
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="mt-6 space-y-6 sm:mt-8">
+    <form ref={formRef} noValidate onSubmit={handleSubmit} className="mt-6 space-y-6">
       <fieldset
         className="min-w-0"
         disabled={isSubmitting}
         aria-describedby={choiceError ? 'choice-error' : undefined}
       >
-        <legend className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
-          Apa yang kamu lakukan?
-        </legend>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex rounded-md border-2 border-ink bg-ink px-2 py-0.5 text-[11px] font-extrabold tracking-wide text-white uppercase">
+            Aktor 2 · Kamu
+          </span>
+          <legend className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
+            Pilih balasanmu
+          </legend>
+        </div>
         <p className="text-ink-soft mt-1 text-sm leading-relaxed">
-          Pilih satu tindakan. Keputusan ini akan mengubah jalannya cerita.
+          Jawabanmu akan menentukan kelanjutan percakapan dan akhir cerita.
         </p>
-        <div className="mt-4 grid gap-3">
+        <div className="mt-3.5 grid gap-3">
           {choices.map((choice, index) => (
             <ChoiceOption
               key={choice.id}
@@ -91,7 +122,7 @@ export function SceneForm({
               description={choice.description}
               checked={choiceId === choice.id}
               disabled={isSubmitting}
-              onSelect={handleSelect}
+              onSelect={handleSelectChoice}
             />
           ))}
         </div>
@@ -99,7 +130,7 @@ export function SceneForm({
           <p
             id="choice-error"
             role="alert"
-            className="bg-danger-soft text-danger mt-3 flex items-start gap-2 rounded-2xl px-4 py-3 text-sm font-semibold"
+            className="bg-danger-soft text-danger mt-3 flex items-start gap-2 rounded-xl border-2 border-danger px-4 py-3 text-sm font-semibold"
           >
             <AlertIcon className="mt-0.5 size-4" />
             {choiceError}
@@ -107,62 +138,70 @@ export function SceneForm({
         ) : null}
       </fieldset>
 
-      <div>
-        <label htmlFor="reason" className="text-base font-extrabold text-ink sm:text-lg">
-          Mengapa kamu memilih tindakan itu?
-        </label>
-        <p id="reason-hint" className="text-ink-soft mt-1 text-sm leading-relaxed">
-          Jelaskan apa yang kamu pertimbangkan sebelum memutuskan. Tulis dengan bahasamu sendiri.
+      <fieldset
+        className="min-w-0"
+        disabled={isSubmitting}
+        aria-describedby={reasonError ? 'reason-error' : undefined}
+      >
+        <legend className="text-base font-extrabold text-ink sm:text-lg">
+          Kenapa kamu memilih itu? <span className="text-primary text-sm">(Ketuk 1 alasan)</span>
+        </legend>
+        <p className="text-ink-soft mt-1 text-sm leading-relaxed">
+          Tidak perlu mengetik sekarang—cukup pilih alasan singkatnya. Paragraf refleksi diisi di
+          akhir cerita.
         </p>
-        <textarea
-          ref={reasonRef}
-          id="reason"
-          name="reason"
-          rows={4}
-          value={reason}
-          disabled={isSubmitting}
-          placeholder="Contoh: Aku memilih ini karena aku ingin tahu dulu apakah tuduhan dalam video itu benar…"
-          aria-invalid={reasonError ? true : undefined}
-          aria-describedby={`reason-hint reason-count${reasonError ? ' reason-error' : ''}`}
-          onChange={(event) => {
-            const nextValue = event.target.value;
-            setReason(nextValue);
-            onReasonReadyChange?.(validateReason(nextValue).valid);
-          }}
-          className="rounded-field text-ink placeholder:text-ink-muted/70 shadow-soft focus:ring-primary/20 aria-invalid:border-danger aria-invalid:ring-danger/20 mt-3 min-h-32 w-full resize-y border-2 border-ink bg-white px-4 py-3.5 text-base leading-relaxed transition focus:border-primary focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
-        />
-        <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          <p id="reason-count" className="order-1 text-xs font-bold tabular-nums sm:order-2">
-            {reasonCheck.valid ? (
-              <span className="text-primary inline-flex items-center gap-1">
-                <CheckIcon className="size-3.5" />
-                {reasonCheck.length} karakter — sudah cukup
-              </span>
-            ) : (
-              <span className="text-ink-muted">
-                {reasonCheck.length}/{MIN_REASON_LENGTH} karakter — kurang {reasonCheck.remaining}{' '}
-                lagi
-              </span>
-            )}
-          </p>
-          <p className="text-ink-muted order-2 text-xs leading-relaxed sm:order-1">
-            Alasan minimal {MIN_REASON_LENGTH} karakter.
-          </p>
+
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          {QUICK_REASONS.map((item) => {
+            const active = selectedReasonId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-reason-chip
+                aria-pressed={active}
+                onClick={() => handleSelectReason(item.id)}
+                className={cn(
+                  'flex items-start gap-2.5 rounded-xl border-2 border-ink p-3 text-left transition duration-150 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                  active
+                    ? 'bg-peach shadow-soft -translate-y-0.5'
+                    : 'bg-surface hover:bg-peach/25',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 border-ink',
+                    active ? 'bg-primary text-white' : 'bg-surface text-transparent',
+                  )}
+                >
+                  <CheckIcon className="size-3" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-extrabold text-ink">{item.label}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-ink-soft">
+                    {item.text}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
+
         {reasonError ? (
           <p
             id="reason-error"
             role="alert"
-            className="bg-danger-soft text-danger mt-3 flex items-start gap-2 rounded-2xl px-4 py-3 text-sm font-semibold"
+            className="bg-danger-soft text-danger mt-3 flex items-start gap-2 rounded-xl border-2 border-danger px-4 py-3 text-sm font-semibold"
           >
             <AlertIcon className="mt-0.5 size-4" />
             {reasonError}
           </p>
         ) : null}
-      </div>
+      </fieldset>
 
       {submitError ? (
-        <div className="border-danger/25 bg-danger-soft flex flex-col gap-3 rounded-2xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-danger bg-danger-soft flex flex-col gap-3 rounded-xl border-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p role="alert" className="text-danger flex items-start gap-2 text-sm font-semibold">
             <AlertIcon className="mt-0.5 size-4" />
             {submitError}
@@ -174,27 +213,15 @@ export function SceneForm({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-ink-muted flex items-start gap-2 text-xs leading-relaxed sm:max-w-xs">
-          <InfoIcon className="text-primary mt-0.5 size-4" />
-          Pilihan yang sudah dikirim tidak dapat diubah dalam permainan ini.
-        </p>
+      <div className="border-t-2 border-ink/15 pt-4">
         <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
-          {isSubmitting ? (
-            <>
-              <span
-                aria-hidden="true"
-                className="border-ink/25 size-4 animate-spin rounded-full border-2 border-t-ink"
-              />
-              Mengirim keputusan…
-            </>
-          ) : (
-            <>
-              Kirim keputusan
-              <ArrowRightIcon className="size-5" />
-            </>
-          )}
+          {isSubmitting ? 'Mengirim pilihan…' : 'Lanjut cerita'}
+          {isSubmitting ? null : <ArrowRightIcon className="size-5" />}
         </Button>
+        <p className="text-ink-muted mt-3 flex items-start gap-2 text-xs leading-relaxed">
+          <InfoIcon className="text-primary mt-0.5 size-4" />
+          Pilihan yang sudah dikirim tidak bisa diubah pada permainan ini.
+        </p>
       </div>
     </form>
   );

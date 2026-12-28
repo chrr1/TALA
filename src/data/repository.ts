@@ -1,4 +1,4 @@
-import type { Answer, Attempt, Case, Choice } from '@/types/models';
+import type { Answer, Attempt, Case, Choice, Reflection } from '@/types/models';
 
 /**
  * Kontrak akses data ThinkTrail.
@@ -20,7 +20,8 @@ export type RepositoryErrorCode =
   | 'scene_not_found'
   | 'choice_not_found'
   | 'choice_unavailable'
-  | 'target_not_found';
+  | 'target_not_found'
+  | 'invalid_reflection';
 
 export class RepositoryError extends Error {
   readonly code: RepositoryErrorCode;
@@ -72,4 +73,7 @@ export interface Repository {
    * Pilihan yang sudah terkirim tidak dapat diubah dalam permainan yang sama.
    */
   submitAnswer(input: SubmitAnswerInput): Promise<SubmitAnswerResult>;
+
+  /** Menyimpan paragraf refleksi akhir setelah kasus selesai. */
+  saveReflection(attemptId: string, reflection: Reflection): Promise<Attempt>;
 }

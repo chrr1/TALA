@@ -122,7 +122,7 @@ describe.each(CASES.map((storyCase) => [storyCase.id, storyCase] as const))(
 
     it('semua narasi adegan dan ending 60–100 kata', () => {
       for (const scene of storyCase.scenes) {
-        const words = countWords(scene.content);
+        const words = countWords([scene.content, scene.speakerPrompt].filter(Boolean).join(' '));
         expect(words, `${scene.id} memiliki ${words} kata`).toBeGreaterThanOrEqual(60);
         expect(words, `${scene.id} memiliki ${words} kata`).toBeLessThanOrEqual(100);
       }

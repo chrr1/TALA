@@ -8,7 +8,7 @@ import {
 import { loadDatabase, saveDatabase, type DummyDatabase } from '@/data/dummy/storage';
 import { validateReason } from '@/engine/reason';
 import { resolveChoice, type ChoiceErrorCode } from '@/engine/storyEngine';
-import type { Answer, Attempt } from '@/types/models';
+import type { Answer, Attempt, Reflection } from '@/types/models';
 
 /**
  * Id siswa sementara sebelum login dummy Fase 4 tersedia.
@@ -232,6 +232,47 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
         nextSceneId: result.nextSceneId,
         nextKind: result.nextKind,
       };
+    },
+
+    async saveReflection(attemptId: string, reflection: Reflection): Promise<Attempt> {
+      const database = read();
+      const attemptIndex = database.attempts.findIndex(
+        (item) => item.id === attemptId && item.studentId === CURRENT_STUDENT_ID,
+      );
+
+      if (attemptIndex === -1) {
+        throw new RepositoryError('not_found', 'Pengerjaan tidak ditemukan.');
+      }
+
+      const attempt = database.attempts[attemptIndex];
+      if (attempt.status !== 'completed') {
+        throw new RepositoryError(
+          'invalid_reflection',
+          'Selesaikan cerita terlebih dahulu sebelum menyimpan refleksi.',
+        );
+      }
+
+      const changeReason = reflection.changeReason.trim();
+      const nextConsideration = reflection.nextConsideration.trim();
+      if (changeReason.length < 10 || nextConsideration.length < 10) {
+        throw new RepositoryError(
+          'invalid_reflection',
+          'Tuliskan alasan refleksi dan hal yang akan dipertimbangkan minimal 10 karakter.',
+        );
+      }
+
+      const updatedAttempt: Attempt = {
+        ...attempt,
+        reflection: {
+          opinionChanged: reflection.opinionChanged,
+          changeReason,
+          nextConsideration,
+        },
+      };
+
+      database.attempts[attemptIndex] = updatedAttempt;
+      write(database);
+      return updatedAttempt;
     },
   };
 }

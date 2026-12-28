@@ -85,8 +85,12 @@ export interface Choice {
 export interface Scene {
   id: string;
   title: string;
-  /** Narasi adegan (60–100 kata untuk kasus utama). */
+  /** Narasi pembuka adegan (setting cerita). */
   content: string;
+  /** Nama aktor NPC yang berbicara dengan siswa (default: Tala). */
+  speakerName?: string;
+  /** Kalimat tanya/dialog dari aktor NPC sebelum siswa membalas. */
+  speakerPrompt?: string;
   choices: Choice[];
 }
 
