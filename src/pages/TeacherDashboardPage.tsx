@@ -20,6 +20,7 @@ import {
   type TeacherAccount,
 } from '@/data/repository';
 import { cn } from '@/lib/cn';
+import { isSupabaseConfigured } from '@/lib/supabaseClient';
 import { useRepository } from '@/state/repositoryContext';
 import type { Case } from '@/types/models';
 
@@ -311,9 +312,19 @@ export function TeacherDashboardPage() {
             {/* Header Guru */}
             <section className="flex flex-col gap-5 rounded-panel border-2 border-ink bg-surface p-6 shadow-card lg:flex-row lg:items-center lg:justify-between lg:p-8">
               <div className="min-w-0">
-                <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
-                  Dashboard Guru · {teacher?.displayName}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
+                    Dashboard Guru · {teacher?.displayName}
+                  </p>
+                  <span
+                    className={cn(
+                      'rounded-full border border-ink px-2 py-0.5 text-[10px] font-extrabold uppercase',
+                      isSupabaseConfigured ? 'bg-emerald-200 text-ink' : 'bg-peach text-ink',
+                    )}
+                  >
+                    {isSupabaseConfigured ? 'Supabase Aktif' : 'Mode Lokal'}
+                  </span>
+                </div>
                 <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                   Pantau Kelas &amp; Diskusi
                 </h1>

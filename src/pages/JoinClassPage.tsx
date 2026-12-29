@@ -6,6 +6,7 @@ import { Mascot } from '@/components/ui/Mascot';
 import { AlertIcon, ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import { DEMO_CLASS_CODE } from '@/data/dummy/seed';
 import { getErrorMessage } from '@/data/repository';
+import { isSupabaseConfigured } from '@/lib/supabaseClient';
 import { useRepository } from '@/state/repositoryContext';
 
 export function JoinClassPage() {
@@ -68,16 +69,18 @@ export function JoinClassPage() {
             Masukkan kode dari gurumu dan nama panggilanmu.
           </p>
 
-          <div className="mt-4 rounded-card border-2 border-ink bg-peach/30 px-4 py-3 text-xs font-semibold text-ink-soft">
-            Kode demo:{' '}
-            <button
-              type="button"
-              onClick={() => setJoinCode(DEMO_CLASS_CODE)}
-              className="cursor-pointer rounded border border-ink bg-surface px-2 py-0.5 font-extrabold text-ink transition hover:bg-peach"
-            >
-              {DEMO_CLASS_CODE}
-            </button>
-          </div>
+          {!isSupabaseConfigured ? (
+            <div className="mt-4 rounded-card border-2 border-ink bg-peach/30 px-4 py-3 text-xs font-semibold text-ink-soft">
+              Mode Lokal · Kode demo:{' '}
+              <button
+                type="button"
+                onClick={() => setJoinCode(DEMO_CLASS_CODE)}
+                className="cursor-pointer rounded border border-ink bg-surface px-2 py-0.5 font-extrabold text-ink transition hover:bg-peach"
+              >
+                {DEMO_CLASS_CODE}
+              </button>
+            </div>
+          ) : null}
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
