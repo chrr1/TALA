@@ -125,6 +125,19 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
       return;
     }
     storyBgm.start(activeBgmCaseId, { calm: isCalmBgm });
+
+    // Di HP (iOS Safari / Chrome Android), AudioContext harus di-resume langsung
+    // di dalam sentuhan/klik pengguna pertama jika sebelumnya terblokir autoplay.
+    const handleGestureUnlock = () => {
+      unlockAudio();
+      storyBgm.unlock();
+    };
+    window.addEventListener('pointerdown', handleGestureUnlock, { passive: true });
+    window.addEventListener('keydown', handleGestureUnlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleGestureUnlock);
+      window.removeEventListener('keydown', handleGestureUnlock);
+    };
   }, [activeBgmCaseId, isCalmBgm]);
 
   useEffect(() => {
@@ -141,6 +154,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
   const handleStart = async () => {
     if ((player.status !== 'intro' && player.status !== 'completed') || isStarting) return;
     unlockAudio();
+    storyBgm.unlock();
     const { storyCase } = player;
     setIsStarting(true);
     setStartError(null);

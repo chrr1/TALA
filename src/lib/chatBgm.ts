@@ -209,6 +209,15 @@ class StoryBgmPlayer {
     this.stepIndex += 1;
   };
 
+  /** Membuka/melanjutkan AudioContext BGM secara sinkron saat interaksi pengguna (penting di HP). */
+  unlock() {
+    if (!isSoundEnabled()) return;
+    const graph = this.ensureGraph();
+    if (graph && graph.ctx.state === 'suspended') {
+      void graph.ctx.resume().catch(() => {});
+    }
+  }
+
   start(caseId: string, options?: { calm?: boolean }) {
     this.currentCaseId = caseId;
     this.calmMode = Boolean(options?.calm);
