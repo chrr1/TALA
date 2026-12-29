@@ -203,6 +203,59 @@ const HUMAN_PRESETS: Array<{ match: string; preset: HumanPreset }> = [
       hijabColor: '#F472B6',
     },
   },
+  {
+    match: 'rani',
+    preset: {
+      skin: '#FDE2C8',
+      hair: '#1E293B',
+      shirt: '#7DD3FC',
+      shirtShade: '#0284C7',
+    },
+  },
+  {
+    match: 'dira',
+    preset: {
+      skin: '#FCD9B6',
+      hair: '#3F2718',
+      shirt: '#FB7185',
+      shirtShade: '#BE123C',
+      accessory: 'bow',
+      accessoryColor: '#FDE047',
+    },
+  },
+  {
+    match: 'bimo',
+    preset: {
+      skin: '#E8B48A',
+      hair: '#27272A',
+      shirt: '#FACC15',
+      shirtShade: '#CA8A04',
+      accessory: 'cap',
+      accessoryColor: '#1E293B',
+    },
+  },
+  {
+    match: 'citra',
+    preset: {
+      skin: '#FCD9B6',
+      hair: '#27272A',
+      shirt: '#5EEAD4',
+      shirtShade: '#0F766E',
+      accessory: 'hijab',
+      hijabColor: '#0D9488',
+    },
+  },
+  {
+    match: 'bu lestari',
+    preset: {
+      skin: '#F5C9A2',
+      hair: '#3F3F46',
+      shirt: '#86EFAC',
+      shirtShade: '#15803D',
+      accessory: 'glasses',
+      accessoryColor: '#18181B',
+    },
+  },
 ];
 
 const FALLBACK_SHIRTS = [

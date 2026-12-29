@@ -330,6 +330,60 @@ function renderPixelWorld(caseId: string, isClear: boolean, isEnding: boolean) {
         </g>
       );
 
+    case 'grup-tanpa-rani':
+      return (
+        <g>
+          {/* Dinding koridor sekolah pixel */}
+          <rect x="0" y="0" width="160" height="60" fill={isClear ? '#FEF3C7' : '#CBD5E1'} />
+          <rect x="0" y="0" width="160" height="10" fill={isClear ? '#FDE68A' : '#94A3B8'} />
+
+          {/* Deretan jendela lorong menghadap langit luar */}
+          {[54, 88].map((x) => (
+            <g key={x}>
+              <rect x={x} y="14" width="26" height="28" fill={isClear ? '#7DD3FC' : '#64748B'} />
+              <rect x={x} y="14" width="26" height="28" fill="none" stroke="#FFFFFF" strokeWidth="2" />
+              <rect x={x + 12} y="14" width="2" height="28" fill="#FFFFFF" />
+              <g className="animate-wave-drift">
+                <rect x={x + 4} y="20" width="8" height="3" fill="#FFFFFF" opacity="0.85" />
+              </g>
+            </g>
+          ))}
+
+          {/* Loker sekolah di kiri */}
+          {[8, 22, 36].map((x) => (
+            <g key={x}>
+              <rect x={x} y="18" width="12" height="44" fill={isClear ? '#60A5FA' : '#475569'} />
+              <rect x={x + 2} y="22" width="8" height="2" fill="#1E293B" opacity="0.5" />
+              <rect x={x + 2} y="26" width="8" height="2" fill="#1E293B" opacity="0.5" />
+              <rect x={x + 9} y="38" width="1.5" height="4" fill="#FDE047" />
+            </g>
+          ))}
+
+          {/* Papan mading sekolah di kanan */}
+          <rect x="124" y="18" width="28" height="22" fill="#D97706" />
+          <rect x="126" y="20" width="24" height="18" fill="#FEF9C3" />
+          <rect x="129" y="23" width="8" height="6" fill="#F472B6" />
+          <rect x="139" y="24" width="8" height="8" fill="#38BDF8" />
+          <rect x="129" y="31" width="10" height="5" fill="#86EFAC" />
+
+          {/* Berkas cahaya hangat dari jendela saat adegan ruang BK / ending */}
+          {isClear ? (
+            <g opacity="0.28" className="animate-status-pulse">
+              <polygon points="54,42 80,42 104,90 42,90" fill="#FEF08A" />
+              <polygon points="88,42 114,42 140,90 76,90" fill="#FEF08A" />
+            </g>
+          ) : null}
+
+          {/* Lantai ubin koridor */}
+          <rect x="0" y="60" width="160" height="30" fill={isClear ? '#FDE68A' : '#94A3B8'} />
+          <rect x="0" y="60" width="160" height="3" fill={isClear ? '#F59E0B' : '#64748B'} />
+          {[0, 20, 40, 60, 80, 100, 120, 140].map((x) => (
+            <rect key={x} x={x} y="74" width="12" height="2" fill="#FFFFFF" opacity="0.4" />
+          ))}
+          {isEnding ? renderSkySparkles() : null}
+        </g>
+      );
+
     default:
       return (
         <g>

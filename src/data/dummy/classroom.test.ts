@@ -73,4 +73,20 @@ describe('classroom & teacher analytics flow', () => {
     const repo = createDummyRepository({ storage: new MemoryStorage() });
     await expect(repo.listTeacherClasses()).rejects.toThrow();
   });
+
+  it('melacak status siswa termasuk yang belum mulai', async () => {
+    const repo = createDummyRepository({ storage: new MemoryStorage() });
+    await repo.loginDemoTeacher();
+
+    const created = await repo.createClass('VIII-C Uji Status', [
+      'sungai-hitam-di-desa-kami',
+    ]);
+    await repo.joinClassByCode(created.classroom.joinCode, 'Budi');
+    const analyticsBefore = await repo.getClassAnalytics(
+      created.classroom.id,
+      'sungai-hitam-di-desa-kami',
+    );
+    expect(analyticsBefore.studentStatuses).toHaveLength(1);
+    expect(analyticsBefore.studentStatuses[0].status).toBe('not_started');
+  });
 });

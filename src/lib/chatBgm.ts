@@ -73,6 +73,17 @@ const TRACKS: Record<string, TrackConfig> = {
     bass: [196.0, 196.0, 164.81, 164.81, 130.81, 130.81, 146.83, 196.0],
     volume: 0.06,
   },
+  'grup-tanpa-rani': {
+    id: 'grup-tanpa-rani',
+    label: 'Lorong Sepi',
+    bpm: 82,
+    wave: 'triangle',
+    bassWave: 'sine',
+    // E Minor reflektif & hangat penuh empati
+    melody: [329.63, 0, 392.0, 493.88, 440.0, 0, 392.0, 329.63, 293.66, 0, 329.63, 392.0, 329.63, 0, 246.94, 0],
+    bass: [164.81, 164.81, 130.81, 130.81, 146.83, 146.83, 123.47, 164.81],
+    volume: 0.052,
+  },
 };
 
 const DEFAULT_TRACK: TrackConfig = {

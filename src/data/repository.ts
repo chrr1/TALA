@@ -5,7 +5,6 @@ import type {
   Case,
   Choice,
   Class,
-  Feedback,
   Reflection,
 } from '@/types/models';
 
@@ -70,6 +69,8 @@ export interface CaseProgressSummary {
   status: 'not_started' | 'in_progress' | 'completed';
   discoveredEndings: number;
   totalEndings: number;
+  /** Daftar ID ending yang sudah pernah dicapai siswa pada kasus ini. */
+  discoveredEndingIds: string[];
 }
 
 export interface TeacherAccount {
@@ -121,7 +122,16 @@ export interface StudentReflectionItem {
   endingTitle: string;
   reflection: Reflection | null;
   completedAt: string | null;
-  feedback: Feedback | null;
+}
+
+export interface StudentCaseStatus {
+  studentId: string;
+  studentName: string;
+  status: 'not_started' | 'in_progress' | 'completed';
+  discoveredEndings: number;
+  totalEndings: number;
+  latestEndingTitle: string | null;
+  hasReflection: boolean;
 }
 
 export interface ClassCaseAnalytics {
@@ -132,6 +142,8 @@ export interface ClassCaseAnalytics {
   endingDistribution: EndingStat[];
   sceneChoiceStats: SceneChoiceStat[];
   studentReflections: StudentReflectionItem[];
+  /** Status progres seluruh anggota kelas (termasuk yang belum mulai/selesai). */
+  studentStatuses: StudentCaseStatus[];
 }
 
 export interface Repository {
@@ -185,5 +197,4 @@ export interface Repository {
   createClass(name: string, caseIds: string[]): Promise<ClassSummary>;
   updateClassAssignments(classId: string, caseIds: string[]): Promise<Assignment[]>;
   getClassAnalytics(classId: string, caseId: string): Promise<ClassCaseAnalytics>;
-  saveFeedback(attemptId: string, content: string): Promise<Feedback>;
 }

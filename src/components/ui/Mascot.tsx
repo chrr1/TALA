@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { playMessageIn, unlockAudio } from '@/lib/chatAudio';
 import { cn } from '@/lib/cn';
 
 export type MascotMood = 'idle' | 'thinking' | 'encouraging' | 'lost';
@@ -163,21 +164,114 @@ export function Mascot({ mood = 'idle', size = 'md', className }: MascotProps) {
 }
 
 const TALA_TIPS = [
-  'Hoo! Sebelum memilih, cek dulu siapa sumber informasinya, ya.',
-  'Setiap pilihan punya dampak. Tidak ada jawaban yang sekadar benar atau salah!',
-  'Cukup pilih satu balasan di tiap giliran—pilihanmu akan berganti di adegan berikutnya.',
-  'Di akhir cerita, tuliskan refleksimu dalam satu paragraf, ya!',
+  'Hoo! Cek dulu siapa sumbernya, ya!',
+  'Tidak ada jawaban salah — semua ada dampaknya.',
+  'Coba jalur berbeda untuk membuka semua ending!',
+  'Ketuk aku lagi buat tips lainnya!',
 ];
 
+const HERO_MOODS: MascotMood[] = ['idle', 'encouraging', 'thinking', 'encouraging'];
+const HERO_WORDS = ['Hoo!', 'Mantap!', 'Cek!', 'Ayo!'];
+
 /**
- * Widget maskot interaktif untuk beranda: klik/tap atau tekan Enter untuk melompat
- * dan berganti tips berpikir kritis ala mini-interaksi GDGoC IPB.
+ * Maskot Tala ukuran BESAR & super interaktif khusus Hero beranda.
+ * Klik/ketuk untuk melompat, berganti ekspresi, muncul emoji, & bunyi sapaan.
+ */
+export function HeroMascot() {
+  const [tapCount, setTapCount] = useState(0);
+
+  const handleInteract = () => {
+    unlockAudio();
+    playMessageIn(1.05 + (tapCount % 3) * 0.08);
+    setTapCount((c) => c + 1);
+  };
+
+  const tip = TALA_TIPS[tapCount % TALA_TIPS.length];
+  const mood = HERO_MOODS[tapCount % HERO_MOODS.length];
+  const waveWord = HERO_WORDS[(tapCount - 1) % HERO_WORDS.length];
+
+  return (
+    <div className="flex flex-col items-center">
+      {/* Gelembung sapaan di atas Tala */}
+      <div
+        aria-live="polite"
+        className="relative mb-3 max-w-xs rounded-2xl border-2 border-ink bg-surface px-4 py-2.5 text-center shadow-card"
+      >
+        <p className="text-[10px] font-extrabold tracking-[0.14em] text-primary uppercase">
+          Tala · Pemandu Jejak
+        </p>
+        <p className="mt-0.5 text-sm leading-snug font-extrabold text-ink">{tip}</p>
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-2 left-1/2 size-3.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-ink bg-surface"
+        />
+      </div>
+
+      {/* Tombol Tala Raksasa */}
+      <button
+        type="button"
+        onClick={handleInteract}
+        aria-label="Sapa Tala si Burung Hantu Penjelajah"
+        className="group relative cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+      >
+        {/* Kilauan pixel dekoratif di sekitar Tala */}
+        <span
+          aria-hidden="true"
+          className="animate-pixel-sparkle pointer-events-none absolute top-4 -left-4 size-3 border-2 border-ink bg-peach"
+        />
+        <span
+          aria-hidden="true"
+          className="animate-pixel-sparkle pointer-events-none absolute top-10 -right-5 size-3 border-2 border-ink bg-blush [animation-delay:450ms]"
+        />
+        <span
+          aria-hidden="true"
+          className="animate-pixel-sparkle pointer-events-none absolute -right-2 bottom-10 size-2.5 border-2 border-ink bg-sky [animation-delay:900ms]"
+        />
+
+        {/* Bayangan tanah */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 bottom-1 h-4 rounded-full bg-ink/25 blur-[2px]"
+        />
+
+        <span
+          key={tapCount}
+          className={cn(
+            'relative block size-44 drop-shadow-[0_8px_0_rgba(24,24,27,0.28)] transition-transform duration-150 group-hover:-translate-y-1 sm:size-56 lg:size-64',
+            tapCount > 0 ? 'animate-hop' : 'animate-float',
+          )}
+        >
+          <Mascot mood={mood} size="lg" className="h-full w-full" />
+        </span>
+
+        {tapCount > 0 ? (
+          <span
+            key={`hero-wave-${tapCount}`}
+            aria-hidden="true"
+            className="animate-reaction-pop pointer-events-none absolute top-2 right-0 rounded-full border-2 border-ink bg-surface px-2.5 py-1 text-xs font-extrabold leading-none text-ink shadow-soft"
+          >
+            {waveWord}
+          </span>
+        ) : null}
+      </button>
+
+      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-peach px-3.5 py-1 text-xs font-extrabold text-ink shadow-soft">
+        <span>Ketuk Tala!</span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Widget maskot interaktif ringkas.
  */
 export function InteractiveMascot() {
   const [tipIndex, setTipIndex] = useState(0);
   const [hopKey, setHopKey] = useState(0);
 
   const handleInteract = () => {
+    unlockAudio();
+    playMessageIn(1.08);
     setHopKey((k) => k + 1);
     setTipIndex((i) => (i + 1) % TALA_TIPS.length);
   };

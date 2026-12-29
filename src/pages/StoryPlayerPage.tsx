@@ -37,6 +37,8 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
   const [loadToken, setLoadToken] = useState(0);
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [discoveredEndingIds, setDiscoveredEndingIds] = useState<string[]>([]);
+  const [newlyUnlockedEndingId, setNewlyUnlockedEndingId] = useState<string | null>(null);
 
   const requestIdRef = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -56,11 +58,15 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
           return;
         }
 
-        const [active, latest] = await Promise.all([
+        const [active, latest, progressList] = await Promise.all([
           repository.getActiveAttempt(caseId),
           repository.getLatestAttempt(caseId),
+          repository.listCaseProgress([caseId]),
         ]);
         if (requestId !== requestIdRef.current) return;
+
+        setDiscoveredEndingIds(progressList[0]?.discoveredEndingIds ?? []);
+        setNewlyUnlockedEndingId(null);
 
         if (active) {
           const answers = await repository.listAnswers(active.id);
@@ -142,6 +148,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
     try {
       const attempt = await repository.startAttempt(caseId);
       const answers = await repository.listAnswers(attempt.id);
+      setNewlyUnlockedEndingId(null);
       setPlayer({ status: 'playing', storyCase, attempt, answers });
     } catch (error) {
       setStartError(getErrorMessage(error));
@@ -162,6 +169,13 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
     });
 
     if (result.attempt.status === 'completed') {
+      const reachedId = result.attempt.endingId;
+      if (reachedId) {
+        setNewlyUnlockedEndingId(
+          discoveredEndingIds.includes(reachedId) ? null : reachedId,
+        );
+        setDiscoveredEndingIds((prev) => (prev.includes(reachedId) ? prev : [...prev, reachedId]));
+      }
       setPlayer({
         status: 'completed',
         storyCase,
@@ -230,6 +244,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
       <SiteLayout>
         <StoryIntro
           storyCase={player.storyCase}
+          discoveredEndingIds={discoveredEndingIds}
           isStarting={isStarting}
           startError={startError}
           onStart={handleStart}
@@ -264,6 +279,8 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
           ending={ending}
           attempt={player.attempt}
           answers={player.answers}
+          discoveredEndingIds={discoveredEndingIds}
+          newlyUnlockedId={newlyUnlockedEndingId}
           headingRef={headingRef}
           isStarting={isStarting}
           startError={startError}
@@ -309,6 +326,7 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
         choices={choices}
         stepNumber={stepNumber}
         answers={answers}
+        discoveredEndingIds={discoveredEndingIds}
         headingRef={headingRef}
         onSubmit={handleSubmitAnswer}
         onReload={handleReload}
@@ -346,7 +364,7 @@ function PlayerMessage({ title, description, children }: PlayerMessageProps) {
     <div className="mx-auto w-full max-w-xl px-4 py-14 sm:px-6 sm:py-20">
       <div className="rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card sm:p-10">
         <span className="inline-flex rounded-lg border-2 border-ink bg-peach px-4 py-1.5 text-xs font-extrabold text-ink">
-          ThinkTrail
+          TALA
         </span>
         <h1 className="text-title mt-4 font-extrabold text-ink sm:text-4xl">{title}</h1>
         <p role="alert" className="mt-3 text-base leading-relaxed text-ink-soft">

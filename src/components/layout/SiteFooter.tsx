@@ -7,7 +7,7 @@ export function SiteFooter() {
         <div className="flex items-center gap-3">
           <BrandMark />
           <div>
-            <p className="font-extrabold text-ink">ThinkTrail</p>
+            <p className="font-extrabold text-ink">TALA</p>
             <p>Latihan berpikir kritis lewat cerita bercabang.</p>
           </div>
         </div>

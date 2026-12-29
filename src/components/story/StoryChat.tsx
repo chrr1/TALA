@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { Link } from 'react-router';
 import { CharacterPortrait } from '@/components/story/CharacterPortrait';
 import { ChatAttachment } from '@/components/story/ChatAttachment';
+import { EndingMapDrawer } from '@/components/story/EndingMap';
 import { HistoryDrawer } from '@/components/story/HistoryDrawer';
 import { PixelBackground } from '@/components/story/PixelBackground';
 import { ReplyOption } from '@/components/story/ReplyOption';
@@ -12,6 +13,8 @@ import {
   ArrowLeftIcon,
   FastForwardIcon,
   FlagIcon,
+  MapIcon,
+  MusicIcon,
   RefreshIcon,
 } from '@/components/ui/icons';
 import { Mascot } from '@/components/ui/Mascot';
@@ -55,6 +58,7 @@ interface StoryChatProps {
   choices: Choice[];
   stepNumber: number;
   answers: Answer[];
+  discoveredEndingIds?: string[];
   headingRef: RefObject<HTMLHeadingElement | null>;
   onActivityChange?: (activity: ChatActivityState) => void;
   onSubmit: (choiceId: string, reason: string) => Promise<void>;
@@ -70,7 +74,7 @@ interface DialogueBeat {
   showAttachment?: boolean;
 }
 
-const WAVE_EMOJIS = ['👋', '✨', '💬', '😄'] as const;
+const WAVE_WORDS = ['Halo!', 'Hoo!', 'Sip!', 'Ayo!'] as const;
 const MOOD_CYCLE: CharacterMood[] = ['idle', 'happy', 'surprised', 'thinking'];
 const SPEAKER_BADGE_COLORS = [
   'bg-peach text-ink',
@@ -176,9 +180,9 @@ function StageSprite({
         <span
           key={`wave-${tapCount}`}
           aria-hidden="true"
-          className="animate-reaction-pop pointer-events-none absolute top-2 right-1 rounded-full border-2 border-ink bg-surface px-2 py-1 text-base leading-none shadow-soft sm:text-lg"
+          className="animate-reaction-pop pointer-events-none absolute top-2 right-0 rounded-full border-2 border-ink bg-surface px-2.5 py-1 text-xs font-extrabold leading-none text-ink shadow-soft"
         >
-          {WAVE_EMOJIS[(tapCount - 1) % WAVE_EMOJIS.length]}
+          {WAVE_WORDS[(tapCount - 1) % WAVE_WORDS.length]}
         </span>
       ) : null}
     </button>
@@ -198,6 +202,7 @@ export function StoryChat({
   choices,
   stepNumber,
   answers,
+  discoveredEndingIds = [],
   headingRef,
   onSubmit,
   onReload,
@@ -237,6 +242,7 @@ export function StoryChat({
     reduceMotion ? (beats[beats.length - 1]?.text.length ?? 0) : 0,
   );
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isMapOpen, setIsMapOpen] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -323,7 +329,7 @@ export function StoryChat({
   // Pintasan keyboard Space / Enter untuk melanjutkan dialog dengan cepat.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isHistoryOpen || pendingChoice || showChoices) return;
+      if (isHistoryOpen || isMapOpen || pendingChoice || showChoices) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === 'BUTTON' || target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.tagName === 'A')) {
         return;
@@ -335,11 +341,14 @@ export function StoryChat({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleAdvance, isHistoryOpen, pendingChoice, showChoices]);
+  }, [handleAdvance, isHistoryOpen, isMapOpen, pendingChoice, showChoices]);
 
   const turns = buildAnsweredTurns(storyCase, answers);
   const displayedChoices = rotateChoices(choices, scene.id, stepNumber);
   const bgmLabel = getBgmLabel(storyCase.id);
+  const unlockedCount = new Set(
+    discoveredEndingIds.filter((id) => storyCase.endings.some((ending) => ending.id === id)),
+  ).size;
 
   // Tentukan siapa karakter utama & pendamping yang berdiri di panggung.
   // Saat penjelasan masalah awal (narrator), Tala muncul sebagai pemandu cerita.
@@ -436,7 +445,8 @@ export function StoryChat({
                 </span>
                 <span className="hidden text-ink-muted sm:inline">·</span>
                 <span className="hidden items-center gap-1 text-primary sm:inline-flex">
-                  ♪ {bgmLabel}
+                  <MusicIcon className="size-3" />
+                  {bgmLabel}
                 </span>
               </p>
             </div>
@@ -445,10 +455,24 @@ export function StoryChat({
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setIsHistoryOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-ink bg-surface px-2.5 py-1 text-[11px] font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 hover:bg-sky/60 active:translate-y-0"
+              onClick={() => setIsMapOpen(true)}
+              aria-label="Buka peta ending"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-ink bg-peach px-2 py-1 text-[11px] font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 active:translate-y-0 sm:px-2.5"
             >
-              <span>Riwayat</span>
+              <MapIcon className="size-3.5" />
+              <span className="hidden sm:inline">Ending</span>
+              <span className="rounded bg-ink px-1 text-[9px] text-surface tabular-nums">
+                {unlockedCount}/{storyCase.endings.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsHistoryOpen(true)}
+              aria-label="Buka riwayat cerita"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-ink bg-surface px-2 py-1 text-[11px] font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 hover:bg-sky/60 active:translate-y-0 sm:px-2.5"
+            >
+              <span className="hidden sm:inline">Riwayat</span>
+              <span className="sm:hidden">Log</span>
               {turns.length > 0 ? (
                 <span className="rounded bg-ink px-1 text-[9px] text-surface">{turns.length}</span>
               ) : null}
@@ -483,7 +507,7 @@ export function StoryChat({
                   currentBeat.isNarrator ? 'thinking' : inferCharacterMood(currentBeat.text)
                 }
                 isTalking={isTyping}
-                sizeClass="size-40 sm:size-52 md:size-64"
+                sizeClass="size-32 sm:size-48 md:size-56 lg:size-64"
               />
             )}
           </div>
@@ -508,7 +532,7 @@ export function StoryChat({
                 mood="happy"
                 isTalking={false}
                 isUser
-                sizeClass="size-40 sm:size-52 md:size-64"
+                sizeClass="size-32 sm:size-48 md:size-56 lg:size-64"
               />
             ) : secondarySpeaker ? (
               <StageSprite
@@ -656,7 +680,7 @@ export function StoryChat({
                 </p>
                 <div
                   className={cn(
-                    'grid max-h-[34dvh] gap-2 overflow-y-auto pr-0.5 sm:gap-2.5',
+                    '-mx-1 grid max-h-[36dvh] gap-2.5 overflow-y-auto px-1 pt-1.5 pb-2.5 sm:gap-3',
                     gridColsClass,
                   )}
                 >
@@ -695,6 +719,14 @@ export function StoryChat({
           </div>
         </div>
       </footer>
+
+      <EndingMapDrawer
+        caseTitle={storyCase.title}
+        endings={storyCase.endings}
+        discoveredEndingIds={discoveredEndingIds}
+        isOpen={isMapOpen}
+        onClose={() => setIsMapOpen(false)}
+      />
 
       <HistoryDrawer
         caseId={storyCase.id}

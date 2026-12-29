@@ -69,35 +69,34 @@ export function TeacherLoginPage() {
           </ButtonLink>
         </div>
 
-        <article className="rounded-panel border-2 border-ink bg-surface p-5 shadow-card sm:p-7">
+        <article className="rounded-panel border-2 border-ink bg-surface p-6 shadow-card sm:p-8">
           <div className="flex items-center gap-4">
             <div className="grid size-16 shrink-0 place-items-center rounded-xl border-2 border-ink bg-peach/50 shadow-soft">
               <Mascot mood="idle" size="sm" className="size-12" />
             </div>
             <div>
               <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
-                Portal Guru &amp; Pembuat Kelas
+                Portal Guru
               </p>
               <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-ink">
-                {mode === 'login' ? 'Masuk ke Dashboard Guru' : 'Daftar Akun Guru'}
+                {mode === 'login' ? 'Masuk Dashboard' : 'Daftar Akun Guru'}
               </h1>
             </div>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Hanya guru atau pembuat kelas yang perlu login. Siswa cukup masuk menggunakan{' '}
-            <strong className="text-ink">Kode Kelas</strong> dan nama panggilan.
+          <p className="mt-4 text-sm text-ink-soft">
+            Siswa cukup gabung pakai <strong className="text-ink">Kode Kelas</strong> tanpa login.
           </p>
 
           {/* Tombol Akun Juri / Demo */}
           <div className="mt-5 rounded-card border-2 border-ink bg-peach/35 p-4 shadow-soft">
             <p className="text-xs font-extrabold tracking-[0.12em] text-ink uppercase">
-              Akses Cepat Juri &amp; Demo
+              Akses Cepat Demo / Juri
             </p>
             <p className="mt-1 text-xs text-ink-soft">
-              Sudah berisi 1 kelas contoh (kode <code className="font-bold">TT-8A42</code>) dengan
-              6 refleksi siswa. Email: <code className="font-bold">guru@thinktrail.id</code> ·
-              Sandi: <code className="font-bold">thinktrail2027</code>
+              Kelas contoh <code className="font-bold">TT-8A42</code> ·{' '}
+              <code className="font-bold">guru@thinktrail.id</code> /{' '}
+              <code className="font-bold">thinktrail2027</code>
             </p>
             <Button
               type="button"
@@ -106,7 +105,7 @@ export function TeacherLoginPage() {
               disabled={isSubmitting}
               onClick={handleDemoLogin}
             >
-              Masuk sebagai Guru Demo (Akun Juri)
+              Masuk Guru Demo
               <ArrowRightIcon className="size-4" />
             </Button>
           </div>

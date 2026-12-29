@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { HeroPreview } from '@/components/home/HeroPreview';
+import { HomePixelBackdrop } from '@/components/home/HomePixelBackdrop';
 import { LearningPath } from '@/components/home/LearningPath';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { AlertIcon, ArrowRightIcon, CheckIcon, RefreshIcon } from '@/components/ui/icons';
-import { InteractiveMascot } from '@/components/ui/Mascot';
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  BookOpenIcon,
+  CheckIcon,
+  MapIcon,
+  MessageSquareIcon,
+  RefreshIcon,
+} from '@/components/ui/icons';
+import { HeroMascot } from '@/components/ui/Mascot';
 import { CASES } from '@/content/cases';
 import { getErrorMessage, type CaseProgressSummary } from '@/data/repository';
 import { useRepository } from '@/state/repositoryContext';
@@ -16,24 +24,26 @@ type CasesState =
   | { status: 'error'; message: string }
   | { status: 'ready'; cases: Case[]; progress: CaseProgressSummary[] };
 
-const HERO_HIGHLIGHTS = [
-  `${CASES.length} kasus cerita`,
-  'Tanpa jawaban benar-salah',
-  'Progres tersimpan otomatis',
-];
+const HERO_HIGHLIGHTS = [`${CASES.length} cerita interaktif`, 'Banyak ending', 'Tanpa akun siswa'];
 
 const STEPS = [
   {
-    title: 'Masuk ke dalam cerita',
-    body: 'Setiap kasus berangkat dari situasi yang dekat dengan sekolah dan rumah. Baca narasinya, kenali tokohnya, lalu bayangkan kamu ada di posisi itu.',
+    Icon: BookOpenIcon,
+    bgClass: 'bg-sky/70',
+    title: 'Masuk ke cerita',
+    body: 'Pahami masalah awal di dunia pixel yang hidup.',
   },
   {
-    title: 'Pilih satu balasan',
-    body: 'Di setiap giliran, Tala dan tokoh cerita mengajakmu ngobrol. Cukup ketuk satu balasan untuk melanjutkan—pilihannya berganti di adegan berikutnya dan tidak bisa diubah setelah dikirim.',
+    Icon: MessageSquareIcon,
+    bgClass: 'bg-peach',
+    title: 'Pilih keputusanmu',
+    body: 'Ketuk satu respons dan lihat akibatnya langsung.',
   },
   {
-    title: 'Lihat ke mana keputusanmu membawa',
-    body: 'Pilihanmu mengantar ke adegan berikutnya sampai cerita berakhir. Di akhir cerita, tuliskan satu paragraf refleksi tentang apa yang kamu pelajari.',
+    Icon: MapIcon,
+    bgClass: 'bg-lavender',
+    title: 'Buka semua ending',
+    body: 'Ulangi dengan pilihan berbeda dan tulis refleksi singkat.',
   },
 ];
 
@@ -73,112 +83,121 @@ export function HomePage() {
 
   return (
     <SiteLayout>
-      {/* Hero */}
-      <section className="relative">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-8 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-12 lg:pt-16 lg:pb-16">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft sm:text-sm">
-              <span className="size-2 rounded-xs bg-primary" aria-hidden="true" />
-              Latihan berpikir kritis untuk SD &amp; SMP
+      {/* Hero lapang dengan Tala besar interaktif & latar pixel-art */}
+      <section className="relative overflow-hidden">
+        <HomePixelBackdrop />
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-10 px-5 pt-12 pb-16 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14 lg:pt-20 lg:pb-24">
+          <div className="min-w-0 text-center lg:text-left">
+            <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-peach px-4 py-1.5 text-xs font-extrabold text-ink shadow-soft sm:text-sm">
+              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              Game berpikir kritis · SD &amp; SMP
             </p>
-            <h1 className="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl lg:text-5xl">
-              Setiap pilihan punya alasan.{' '}
-              <span className="inline-block rounded-xl border-2 border-ink bg-peach px-3 py-0.5 text-ink shadow-soft">
-                Latih caramu berpikir.
+
+            <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.035em] text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+              Setiap pilihan{' '}
+              <span className="inline-block rounded-2xl border-2 border-ink bg-peach px-3.5 py-0.5 text-ink shadow-soft">
+                punya akibat.
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-              ThinkTrail mengajakmu masuk ke cerita bercabang yang dekat dengan kehidupan
-              sehari-hari. Di setiap persimpangan, pilih satu balasan, lihat akibatnya, lalu
-              tuliskan refleksimu di akhir cerita.
+
+            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed font-semibold text-ink-soft lg:mx-0 lg:text-lg">
+              Mainkan cerita bercabang, hadapi dilema seru, dan temukan semua endingnya!
             </p>
-            <div className="mt-6">
-              <InteractiveMascot />
-            </div>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
               <ButtonLink
                 to="/main/sungai-hitam-di-desa-kami"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                Mulai cerita utama
+                Mulai bermain
                 <ArrowRightIcon className="size-5" />
               </ButtonLink>
               <ButtonLink
-                to="/#cara-kerja"
+                to="/gabung"
                 variant="secondary"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                Kenali cara kerjanya
+                Gabung kelas
               </ButtonLink>
             </div>
-            <ul className="mt-7 flex flex-col gap-2 text-sm font-semibold text-ink-soft sm:flex-row sm:flex-wrap sm:gap-x-5">
+
+            <ul className="mt-8 flex flex-wrap justify-center gap-2.5 lg:justify-start">
               {HERO_HIGHLIGHTS.map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
-                    <CheckIcon className="size-3.5" />
-                  </span>
+                <li
+                  key={item}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-surface/95 px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-[2px_2px_0_#18181B]"
+                >
+                  <CheckIcon className="size-3.5 text-primary" />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          <HeroPreview />
+          <div className="flex justify-center lg:justify-end">
+            <HeroMascot />
+          </div>
         </div>
       </section>
 
-      {/* Cara kerja */}
+      {/* Cara main (3 kartu ringkas & longgar) */}
       <section
         id="cara-kerja"
         aria-labelledby="cara-kerja-heading"
-        className="scroll-mt-24 py-12 sm:py-16"
+        className="scroll-mt-24 border-b-2 border-ink bg-peach/15 py-16 sm:py-20"
       >
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+          <div className="text-center">
             <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-              Cara kerja
+              Cara Main
             </p>
             <h2
               id="cara-kerja-heading"
               className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
             >
-              Tiga langkah, satu kebiasaan berpikir
+              Gampang, cukup 3 langkah
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-base">
-              ThinkTrail tidak mencari jawaban yang paling benar. Yang dilatih adalah kebiasaan
-              mempertimbangkan bukti, pilihan lain, dan akibat sebelum memutuskan.
-            </p>
           </div>
-          <ol className="mt-8 grid gap-5 md:grid-cols-3">
-            {STEPS.map((step, index) => (
-              <li
-                key={step.title}
-                className="flex flex-col rounded-card border-2 border-ink bg-surface p-6 shadow-soft"
-              >
-                <span className="bg-action inline-grid size-10 shrink-0 place-items-center rounded-xl border-2 border-ink text-base font-extrabold text-ink shadow-soft">
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 text-lg font-extrabold tracking-tight text-ink">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.body}</p>
-              </li>
-            ))}
+
+          <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            {STEPS.map((step, index) => {
+              const Icon = step.Icon;
+              return (
+                <li
+                  key={step.title}
+                  className="group flex flex-col items-center rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card transition duration-150 hover:-translate-y-1 sm:p-8"
+                >
+                  <span className="inline-flex items-center rounded-lg border-2 border-ink bg-canvas px-2.5 py-0.5 text-[11px] font-extrabold text-ink">
+                    Langkah {index + 1}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-5 grid size-14 place-items-center rounded-2xl border-2 border-ink text-ink shadow-soft transition-transform group-hover:scale-105 ${step.bgClass}`}
+                  >
+                    <Icon className="size-7" />
+                  </span>
+                  <h3 className="mt-5 text-lg font-extrabold tracking-tight text-ink">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.body}</p>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </section>
 
-      {/* Daftar kasus / Learning Path */}
+      {/* Jalur Belajar / Daftar kasus */}
       <section
         id="kasus"
         aria-labelledby="kasus-heading"
-        className="scroll-mt-24 py-12 sm:py-16"
+        className="bg-chat-dots scroll-mt-24 py-16 sm:py-20"
       >
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
+            <div className="max-w-xl">
               <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
                 Jalur Belajar
               </p>
@@ -186,36 +205,29 @@ export function HomePage() {
                 id="kasus-heading"
                 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
               >
-                Pilih unit kasus yang ingin kamu jelajahi
+                Pilih cerita untuk dimainkan
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-base">
-                Setiap unit melatih aspek berpikir kritis yang berbeda. Selesaikan satu cerita, lalu
-                coba jalur lain untuk membuka semua kemungkinan ending.
-              </p>
             </div>
-            <ButtonLink to="/buat-kasus" variant="secondary" size="sm" className="shrink-0">
-              + Buat / Upload Materi
-            </ButtonLink>
           </div>
 
-          <div className="mt-8" aria-busy={casesState.status === 'loading'}>
+          <div className="mt-10" aria-busy={casesState.status === 'loading'}>
             {casesState.status === 'loading' ? (
               <div
                 role="status"
-                className="rounded-card border border-white/70 bg-surface/85 px-6 py-12 text-center shadow-soft"
+                className="rounded-panel border-2 border-ink bg-surface px-6 py-14 text-center shadow-soft"
               >
                 <span
                   aria-hidden="true"
                   className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
                 />
                 <p className="mt-4 text-sm font-semibold text-ink-soft">
-                  Memuat daftar kasus…
+                  Memuat daftar cerita…
                 </p>
               </div>
             ) : null}
 
             {casesState.status === 'error' ? (
-              <div className="rounded-card border border-danger/20 bg-danger-soft px-6 py-10 text-center shadow-soft">
+              <div className="rounded-panel border-2 border-danger bg-danger-soft px-6 py-10 text-center shadow-soft">
                 <AlertIcon className="mx-auto size-8 text-danger" />
                 <p role="alert" className="mx-auto mt-3 max-w-md font-bold text-danger">
                   {casesState.message}
@@ -228,9 +240,9 @@ export function HomePage() {
             ) : null}
 
             {casesState.status === 'ready' && casesState.cases.length === 0 ? (
-              <div className="rounded-card border border-white/70 bg-surface/85 px-6 py-12 text-center shadow-soft">
+              <div className="rounded-panel border-2 border-ink bg-surface px-6 py-12 text-center shadow-soft">
                 <p className="font-semibold text-ink-soft">
-                  Belum ada kasus yang bisa dimainkan saat ini. Silakan kembali lagi nanti.
+                  Belum ada cerita yang tersedia saat ini.
                 </p>
               </div>
             ) : null}

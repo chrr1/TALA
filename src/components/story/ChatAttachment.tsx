@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ImageIcon, PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { playToggleOn } from '@/lib/chatAudio';
 import { cn } from '@/lib/cn';
 
@@ -48,6 +49,14 @@ function getAttachment(
         badge: 'Mendesak',
         bgClass: 'bg-indigo-100 text-ink',
       };
+    case 'grup-tanpa-rani':
+      return {
+        kind: 'image',
+        label: 'tangkapan-grup-baru.png',
+        meta: 'Foto editan yang menyakiti teman',
+        badge: 'Tidak pantas',
+        bgClass: 'bg-rose-100 text-ink',
+      };
     default:
       return null;
   }
@@ -79,9 +88,17 @@ export function ChatAttachment({ caseId, sceneId, messageIndex }: ChatAttachment
     >
       <span
         aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-lg border-2 border-ink bg-surface text-base font-black text-ink shadow-soft"
+        className="grid size-10 shrink-0 place-items-center rounded-lg border-2 border-ink bg-surface text-ink shadow-soft"
       >
-        {data.kind === 'video' ? (opened ? '⏸' : '▶') : opened ? '🔍' : '🖼'}
+        {data.kind === 'video' ? (
+          opened ? (
+            <PauseIcon className="size-4" />
+          ) : (
+            <PlayIcon className="size-4" />
+          )
+        ) : (
+          <ImageIcon className="size-4" />
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">

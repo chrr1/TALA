@@ -52,7 +52,7 @@ export function SoundToggleButton({ className }: SoundToggleButtonProps) {
       ) : (
         <VolumeOffIcon className="size-3.5" />
       )}
-      <span>{enabled ? 'Suara' : 'Senyap'}</span>
+      <span className="hidden sm:inline">{enabled ? 'Suara' : 'Senyap'}</span>
     </button>
   );
 }

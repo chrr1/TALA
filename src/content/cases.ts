@@ -1,5 +1,6 @@
 import type { Case } from '@/types/models';
 import { dilemaJawabanTugasCase } from '@/content/dilemaJawabanTugas';
+import { grupTanpaRaniCase } from '@/content/grupTanpaRani';
 import { informasiTanpaSumberCase } from '@/content/informasiTanpaSumber';
 import { kancilDanPakTaniCase } from '@/content/kancilDanPakTani';
 import { kuraKuraDanKelinciCase } from '@/content/kuraKuraDanKelinci';
@@ -15,6 +16,7 @@ export const CASES: readonly Case[] = [
   sungaiHitamCase,
   informasiTanpaSumberCase,
   dilemaJawabanTugasCase,
+  grupTanpaRaniCase,
 ];
 
 export function getCaseById(caseId: string): Case | undefined {

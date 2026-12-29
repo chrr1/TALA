@@ -1,3 +1,4 @@
+import { EndingMapStrip } from '@/components/story/EndingMap';
 import { ButtonLink } from '@/components/ui/Button';
 import { Mascot } from '@/components/ui/Mascot';
 import { ArrowRightIcon, CheckIcon, FlagIcon } from '@/components/ui/icons';
@@ -54,7 +55,7 @@ export function LearningPath({ cases, progressList }: LearningPathProps) {
           </div>
           <div>
             <p className="text-xs font-extrabold tracking-[0.14em] text-primary uppercase">
-              Jalur Penjelajah ThinkTrail
+              Jalur Penjelajah TALA
             </p>
             <p className="mt-0.5 text-sm font-extrabold text-ink sm:text-base">
               {completedUnits} dari {cases.length} unit selesai ({totalPercent}%)
@@ -83,6 +84,7 @@ export function LearningPath({ cases, progressList }: LearningPathProps) {
             status: 'not_started' as const,
             discoveredEndings: 0,
             totalEndings: storyCase.endings.length,
+            discoveredEndingIds: [],
           };
           const meta = STATUS_META[progress.status];
           const unitTone = UNIT_BADGES[index % UNIT_BADGES.length];
@@ -136,9 +138,10 @@ export function LearningPath({ cases, progressList }: LearningPathProps) {
                     </span>
                   </div>
 
-                  <span className="text-xs font-extrabold text-ink-muted">
-                    {progress.discoveredEndings}/{progress.totalEndings} ending ditemukan
-                  </span>
+                  <EndingMapStrip
+                    endings={storyCase.endings}
+                    discoveredEndingIds={progress.discoveredEndingIds}
+                  />
                 </div>
 
                 <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

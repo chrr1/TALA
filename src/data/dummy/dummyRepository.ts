@@ -5,6 +5,7 @@ import {
   type ClassCaseAnalytics,
   type ClassSummary,
   type Repository,
+  type StudentCaseStatus,
   type StudentReflectionItem,
   type StudentSession,
   type SubmitAnswerInput,
@@ -26,7 +27,6 @@ import type {
   Attempt,
   Case,
   Class,
-  Feedback,
   Reflection,
 } from '@/types/models';
 
@@ -175,6 +175,7 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
           status,
           discoveredEndings: discovered.size,
           totalEndings: storyCase.endings.length,
+          discoveredEndingIds: Array.from(discovered),
         };
       });
     },
@@ -771,7 +772,6 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
         };
       });
 
-      const feedbackByAttempt = new Map(database.feedbacks.map((fb) => [fb.attemptId, fb]));
       const studentReflections: StudentReflectionItem[] = completedAttempts.map((attempt) => {
         const ending = storyCase.endings.find((e) => e.id === attempt.endingId);
         return {
@@ -781,7 +781,40 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
           endingTitle: ending?.title ?? 'Selesai',
           reflection: attempt.reflection,
           completedAt: attempt.completedAt,
-          feedback: feedbackByAttempt.get(attempt.id) ?? null,
+        };
+      });
+
+      const studentStatuses: StudentCaseStatus[] = members.map((member) => {
+        const studentAttempts = database.attempts.filter(
+          (att) => att.caseId === caseId && att.studentId === member.studentId,
+        );
+        const completedList = studentAttempts.filter((att) => att.status === 'completed');
+        const activeAttempt = studentAttempts.find((att) => att.status === 'in_progress');
+        const discovered = new Set(
+          completedList
+            .map((att) => att.endingId)
+            .filter((id): id is string => Boolean(id)),
+        );
+        const firstCompleted = firstCompletedByStudent.get(member.studentId);
+        const latestEnding = firstCompleted?.endingId
+          ? storyCase.endings.find((e) => e.id === firstCompleted.endingId)
+          : undefined;
+
+        const status: StudentCaseStatus['status'] =
+          completedList.length > 0
+            ? 'completed'
+            : activeAttempt
+              ? 'in_progress'
+              : 'not_started';
+
+        return {
+          studentId: member.studentId,
+          studentName: profileMap.get(member.studentId) ?? 'Siswa',
+          status,
+          discoveredEndings: discovered.size,
+          totalEndings: storyCase.endings.length,
+          latestEndingTitle: latestEnding?.title ?? null,
+          hasReflection: Boolean(firstCompleted?.reflection),
         };
       });
 
@@ -793,43 +826,8 @@ export function createDummyRepository(options: DummyRepositoryOptions = {}): Rep
         endingDistribution,
         sceneChoiceStats,
         studentReflections,
+        studentStatuses,
       };
-    },
-
-    async saveFeedback(attemptId, content) {
-      const database = read();
-      const teacher = requireActiveTeacher(database);
-      const cleanContent = content.trim();
-
-      if (cleanContent.length < 3) {
-        throw new RepositoryError('invalid_reflection', 'Komentar feedback minimal 3 karakter.');
-      }
-
-      const existingIndex = database.feedbacks.findIndex((fb) => fb.attemptId === attemptId);
-      const nowIso = timestamp();
-
-      if (existingIndex >= 0) {
-        const updated: Feedback = {
-          ...database.feedbacks[existingIndex],
-          content: cleanContent,
-          updatedAt: nowIso,
-        };
-        database.feedbacks[existingIndex] = updated;
-        write(database);
-        return updated;
-      }
-
-      const created: Feedback = {
-        id: generateId(),
-        attemptId,
-        teacherId: teacher.id,
-        content: cleanContent,
-        createdAt: nowIso,
-        updatedAt: nowIso,
-      };
-      database.feedbacks.push(created);
-      write(database);
-      return created;
     },
   };
 }

@@ -1,31 +1,17 @@
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
 
-/** Tanda merek ThinkTrail: tiga titik yang terhubung seperti jalur bercabang. */
+/** Tanda merek TALA sederhana untuk footer. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'bg-action text-ink shadow-soft inline-grid size-9 place-items-center rounded-xl border-2 border-ink',
+        'bg-action text-ink shadow-soft inline-grid size-9 place-items-center rounded-xl border-2 border-ink text-xs font-black tracking-tight',
         className,
       )}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="5" r="2" fill="currentColor" stroke="none" />
-        <path d="M12 7v4c0 2-3 2.5-4.5 4.5" />
-        <path d="M12 11c0 2 3 2.5 4.5 4.5" />
-        <circle cx="6.5" cy="18" r="1.8" fill="currentColor" stroke="none" />
-        <circle cx="17.5" cy="18" r="1.8" fill="currentColor" stroke="none" />
-      </svg>
+      TL
     </span>
   );
 }
@@ -33,21 +19,19 @@ export function BrandMark({ className }: { className?: string }) {
 interface BrandProps {
   className?: string;
   to?: string;
-  showWordmark?: boolean;
 }
 
-export function Brand({ className, to = '/', showWordmark = true }: BrandProps) {
+export function Brand({ className, to = '/' }: BrandProps) {
   return (
     <Link
       to={to}
-      aria-label="ThinkTrail — kembali ke beranda"
+      aria-label="TALA — kembali ke beranda"
       className={cn(
-        'focus-visible:outline-focus inline-flex min-h-11 items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4',
+        'focus-visible:outline-focus inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-1 focus-visible:outline-2 focus-visible:outline-offset-4',
         className,
       )}
     >
-      <BrandMark />
-      {showWordmark ? <span className="text-ink text-xl font-extrabold tracking-tight">ThinkTrail</span> : null}
+      <span className="text-ink text-xl font-black tracking-[-0.04em] sm:text-2xl">TALA</span>
     </Link>
   );
 }

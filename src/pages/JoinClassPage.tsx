@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Mascot } from '@/components/ui/Mascot';
@@ -11,8 +11,9 @@ import { useRepository } from '@/state/repositoryContext';
 export function JoinClassPage() {
   const repository = useRepository();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [joinCode, setJoinCode] = useState('');
+  const [joinCode, setJoinCode] = useState(() => (searchParams.get('kode') ?? '').toUpperCase());
   const [displayName, setDisplayName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,32 +49,31 @@ export function JoinClassPage() {
           </ButtonLink>
         </div>
 
-        <article className="rounded-panel border-2 border-ink bg-surface p-5 shadow-card sm:p-7">
+        <article className="rounded-panel border-2 border-ink bg-surface p-6 shadow-card sm:p-8">
           <div className="flex items-center gap-4">
             <div className="grid size-16 shrink-0 place-items-center rounded-xl border-2 border-ink bg-peach/50 shadow-soft">
               <Mascot mood="encouraging" size="sm" className="size-12" />
             </div>
             <div>
               <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">
-                Tanpa Login · Masuk Kelas
+                Tanpa Login
               </p>
               <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-ink">
-                Gabung Kelas dengan Kode
+                Gabung Kelas
               </h1>
             </div>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Masukkan kode kelas dari gurumu dan nama panggilanmu. Kamu tidak perlu membuat akun
-            atau mengingat kata sandi.
+          <p className="mt-4 text-sm text-ink-soft">
+            Masukkan kode dari gurumu dan nama panggilanmu.
           </p>
 
-          <div className="mt-4 rounded-card border-2 border-ink bg-peach/30 px-4 py-3 text-xs text-ink-soft">
-            Ingin mencoba langsung? Gunakan kode kelas contoh{' '}
+          <div className="mt-4 rounded-card border-2 border-ink bg-peach/30 px-4 py-3 text-xs font-semibold text-ink-soft">
+            Kode demo:{' '}
             <button
               type="button"
               onClick={() => setJoinCode(DEMO_CLASS_CODE)}
-              className="rounded border border-ink bg-surface px-1.5 py-0.5 font-extrabold text-ink hover:bg-peach"
+              className="cursor-pointer rounded border border-ink bg-surface px-2 py-0.5 font-extrabold text-ink transition hover:bg-peach"
             >
               {DEMO_CLASS_CODE}
             </button>

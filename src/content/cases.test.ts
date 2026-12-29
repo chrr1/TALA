@@ -75,16 +75,23 @@ const EXPECTED_GRAPH: Record<
     sceneCount: 5,
     endingCount: 3,
   },
+  'grup-tanpa-rani': {
+    paths: 9,
+    endings: { E1: 1, E2: 4, E3: 4 },
+    sceneCount: 5,
+    endingCount: 3,
+  },
 };
 
 describe('registri kasus', () => {
-  it('memuat lima kasus dengan id unik', () => {
+  it('memuat enam kasus dengan id unik', () => {
     expect(CASES.map((storyCase) => storyCase.id)).toEqual([
       'kancil-dan-kebun-timun',
       'lomba-hutan-kura-kura-kelinci',
       'sungai-hitam-di-desa-kami',
       'informasi-tanpa-sumber',
       'dilema-jawaban-tugas',
+      'grup-tanpa-rani',
     ]);
     expect(new Set(CASES.map((storyCase) => storyCase.id)).size).toBe(CASES.length);
     expect(getCaseById('dilema-jawaban-tugas')?.title).toBe('Dilema Jawaban Tugas');

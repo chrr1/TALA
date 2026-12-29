@@ -76,7 +76,7 @@ async function playSteps(
 }
 
 describe('dummyRepository — daftar kasus', () => {
-  it('memuat lima kasus terbitan dan mengembalikan null untuk id tak dikenal', async () => {
+  it('memuat enam kasus terbitan dan mengembalikan null untuk id tak dikenal', async () => {
     const { repository } = setup();
 
     const cases = await repository.listCases();
@@ -86,6 +86,7 @@ describe('dummyRepository — daftar kasus', () => {
       'sungai-hitam-di-desa-kami',
       'informasi-tanpa-sumber',
       'dilema-jawaban-tugas',
+      'grup-tanpa-rani',
     ]);
     expect(await repository.getCaseById(SUNGAI)).not.toBeNull();
     expect(await repository.getCaseById('tidak-ada')).toBeNull();

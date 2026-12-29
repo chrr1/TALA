@@ -74,9 +74,9 @@ export function SceneIllustration({
       {tapCount > 0 ? (
         <span
           aria-hidden="true"
-          className="animate-reaction-pop pointer-events-none absolute top-1.5 right-1.5 rounded-full border border-ink bg-surface px-1.5 py-0.5 text-[10px] font-extrabold text-ink shadow-soft"
+          className="animate-reaction-pop pointer-events-none absolute top-1.5 right-1.5 rounded-full border border-ink bg-surface px-1.5 py-0.5 text-[9px] font-extrabold text-ink shadow-soft"
         >
-          {isEnding ? '✨' : '👀'}
+          {isEnding ? 'Selesai' : 'Lihat'}
         </span>
       ) : (
         <span

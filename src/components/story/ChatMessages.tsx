@@ -12,8 +12,8 @@ import { getSceneMessages, inferCharacterMood, type CharacterMood } from '@/lib/
 import type { Ending, Scene } from '@/types/models';
 
 const SPEAKER_TONES = ['bg-peach/65', 'bg-lavender/70', 'bg-blush/65', 'bg-sky/70'];
-const REACTION_EMOJIS = ['🤔', '😮', '👍', '❤️'] as const;
-const AVATAR_WAVE_EMOJIS = ['👋', '✨', '💬', '😄'] as const;
+const REACTION_LABELS = ['Setuju', 'Penasaran', 'Kaget', 'Penting'] as const;
+const AVATAR_WAVE_WORDS = ['Halo!', 'Sip!', 'Oke!', 'Ayo!'] as const;
 const MOOD_CYCLE: CharacterMood[] = ['idle', 'happy', 'surprised', 'thinking'];
 
 function toMascotMood(mood: CharacterMood): MascotMood {
@@ -90,7 +90,7 @@ export function CharacterAvatar({
   const effectiveMascotMood: MascotMood =
     tapCount > 0 ? toMascotMood(effectivePortraitMood) : mood;
 
-  const waveEmoji = AVATAR_WAVE_EMOJIS[(tapCount - 1) % AVATAR_WAVE_EMOJIS.length];
+  const waveWord = AVATAR_WAVE_WORDS[(tapCount - 1) % AVATAR_WAVE_WORDS.length];
 
   const handleTap = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -139,9 +139,9 @@ export function CharacterAvatar({
         <span
           key={`wave-${tapCount}`}
           aria-hidden="true"
-          className="animate-reaction-pop pointer-events-none absolute -top-2.5 -right-2 rounded-full border border-ink bg-surface px-1 py-0.5 text-[10px] leading-none shadow-soft"
+          className="animate-reaction-pop pointer-events-none absolute -top-2.5 -right-2 rounded-full border border-ink bg-surface px-1.5 py-0.5 text-[9px] font-extrabold leading-none text-ink shadow-soft"
         >
-          {waveEmoji}
+          {waveWord}
         </span>
       ) : null}
     </button>
@@ -175,9 +175,9 @@ function UserAvatarBadge() {
         <span
           key={`user-wave-${tapCount}`}
           aria-hidden="true"
-          className="animate-reaction-pop pointer-events-none absolute -top-2.5 -left-2 rounded-full border border-ink bg-surface px-1 py-0.5 text-[10px] leading-none shadow-soft"
+          className="animate-reaction-pop pointer-events-none absolute -top-2.5 -left-2 rounded-full border border-ink bg-surface px-1.5 py-0.5 text-[9px] font-extrabold leading-none text-ink shadow-soft"
         >
-          {AVATAR_WAVE_EMOJIS[(tapCount - 1) % AVATAR_WAVE_EMOJIS.length]}
+          {AVATAR_WAVE_WORDS[(tapCount - 1) % AVATAR_WAVE_WORDS.length]}
         </span>
       ) : null}
     </button>
@@ -273,27 +273,27 @@ function IncomingBubble({
                   aria-label="Beri reaksi emoji pada pesan ini"
                   className="inline-flex cursor-pointer items-center rounded-full border border-ink/20 bg-canvas px-1.5 py-0.5 text-[10px] font-bold text-ink-muted transition hover:border-ink hover:bg-peach/50 hover:text-ink"
                 >
-                  {pickerOpen ? '×' : '+ 😊'}
+                  {pickerOpen ? 'Tutup' : '+ Catat'}
                 </button>
 
                 {pickerOpen ? (
                   <div
                     role="group"
-                    aria-label="Pilih reaksi emoji"
-                    className="animate-reaction-pop inline-flex items-center gap-0.5 rounded-full border-2 border-ink bg-surface px-1 py-0.5 shadow-soft"
+                    aria-label="Pilih tanggapan"
+                    className="animate-reaction-pop inline-flex flex-wrap items-center gap-1 rounded-full border-2 border-ink bg-surface px-1.5 py-0.5 shadow-soft"
                   >
-                    {REACTION_EMOJIS.map((emoji) => (
+                    {REACTION_LABELS.map((label) => (
                       <button
-                        key={emoji}
+                        key={label}
                         type="button"
-                        onClick={(event) => handleReact(emoji, event)}
-                        aria-label={`Beri reaksi ${emoji}`}
+                        onClick={(event) => handleReact(label, event)}
+                        aria-label={`Tandai ${label}`}
                         className={cn(
-                          'cursor-pointer rounded-full px-1.5 py-0.5 text-xs transition hover:scale-125 hover:bg-peach/60',
-                          reaction === emoji ? 'bg-peach' : '',
+                          'cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-extrabold text-ink transition hover:bg-peach/60',
+                          reaction === label ? 'bg-peach' : '',
                         )}
                       >
-                        {emoji}
+                        {label}
                       </button>
                     ))}
                   </div>
