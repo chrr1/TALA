@@ -248,13 +248,24 @@ export function StoryChat({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pendingChoice, setPendingChoice] = useState<Choice | null>(null);
   const [showConsequence, setShowConsequence] = useState(false);
+  const [consequenceSecondsLeft, setConsequenceSecondsLeft] = useState(0);
 
   const timersRef = useRef<number[]>([]);
+  const consequenceResolverRef = useRef<(() => void) | null>(null);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   }, []);
+
+  const handleSkipConsequence = useCallback(() => {
+    if (!consequenceResolverRef.current) return;
+    playAdvanceTick();
+    clearTimers();
+    const resolve = consequenceResolverRef.current;
+    consequenceResolverRef.current = null;
+    resolve();
+  }, [clearTimers]);
 
   const schedule = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -380,23 +391,39 @@ export function StoryChat({
     setSubmitError(null);
     setPendingChoice(choice);
     setShowConsequence(false);
+    setConsequenceSecondsLeft(0);
 
     try {
-      if (!reduceMotion) {
-        if (choice.consequence) {
-          await new Promise<void>((resolve) => schedule(resolve, 360));
-          setShowConsequence(true);
-          playConsequence();
-          await new Promise<void>((resolve) => schedule(resolve, 1050));
-        } else {
-          await new Promise<void>((resolve) => schedule(resolve, 520));
+      if (choice.consequence) {
+        if (!reduceMotion) {
+          await new Promise<void>((resolve) => schedule(resolve, 320));
         }
+        setShowConsequence(true);
+        setConsequenceSecondsLeft(10);
+        playConsequence();
+
+        await new Promise<void>((resolve) => {
+          consequenceResolverRef.current = resolve;
+          for (let sec = 1; sec < 10; sec += 1) {
+            schedule(() => setConsequenceSecondsLeft(10 - sec), sec * 1000);
+          }
+          schedule(() => {
+            if (consequenceResolverRef.current === resolve) {
+              consequenceResolverRef.current = null;
+              resolve();
+            }
+          }, 10_000);
+        });
+      } else if (!reduceMotion) {
+        await new Promise<void>((resolve) => schedule(resolve, 520));
       }
 
       await onSubmit(choice.id, buildAutoReason(choice));
     } catch (error) {
+      consequenceResolverRef.current = null;
       setPendingChoice(null);
       setShowConsequence(false);
+      setConsequenceSecondsLeft(0);
       setSubmitError(getErrorMessage(error));
       setIsSubmitting(false);
     }
@@ -562,15 +589,25 @@ export function StoryChat({
             </div>
           ) : null}
 
-          {/* Dampak pilihan muncul melayang di atas kotak dialog */}
+          {/* Dampak pilihan muncul jelas selama 10 detik dengan tombol Lanjut/Skip */}
           {pendingChoice?.consequence && showConsequence ? (
-            <div className="animate-chat-badge mb-2 rounded-xl border-2 border-ink bg-lavender px-4 py-2 text-center shadow-soft">
-              <p className="text-[10px] font-extrabold tracking-[0.14em] text-primary uppercase">
-                Dampak pilihanmu
-              </p>
-              <p className="mt-0.5 text-xs font-extrabold text-ink sm:text-sm">
-                {pendingChoice.consequence}
-              </p>
+            <div className="animate-chat-badge mb-2.5 flex flex-col items-center justify-between gap-2.5 rounded-card border-2 border-ink bg-lavender px-4 py-3 text-center shadow-card sm:flex-row sm:text-left">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-extrabold tracking-[0.14em] text-primary uppercase">
+                  Dampak pilihanmu · {consequenceSecondsLeft}d
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed font-extrabold text-ink sm:text-sm">
+                  {pendingChoice.consequence}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleSkipConsequence}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-ink bg-peach px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 active:translate-y-0"
+              >
+                <FastForwardIcon className="size-3.5" />
+                <span>Lanjut ({consequenceSecondsLeft}d)</span>
+              </button>
             </div>
           ) : null}
 
