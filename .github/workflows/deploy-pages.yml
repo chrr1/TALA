@@ -38,6 +38,9 @@ jobs:
         run: npm test
 
       - name: Bangun untuk GitHub Pages
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
       # GitHub Pages menyajikan 404.html untuk alamat yang tidak punya berkas
