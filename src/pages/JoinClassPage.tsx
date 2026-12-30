@@ -50,7 +50,7 @@ export function JoinClassPage() {
           </ButtonLink>
         </div>
 
-        <article className="rounded-panel border-2 border-ink bg-surface p-6 shadow-card sm:p-8">
+        <article className="animate-rise rounded-panel border-2 border-ink bg-surface p-6 shadow-card sm:p-8">
           <div className="flex items-center gap-4">
             <div className="grid size-16 shrink-0 place-items-center rounded-xl border-2 border-ink bg-peach/50 shadow-soft">
               <Mascot mood="encouraging" size="sm" className="size-12" />

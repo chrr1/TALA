@@ -5,6 +5,7 @@ import { StoryChat } from '@/components/story/StoryChat';
 import { StoryEnding } from '@/components/story/StoryEnding';
 import { StoryIntro } from '@/components/story/StoryIntro';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { TalaLoading } from '@/components/ui/TalaLoading';
 import { RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage, type SubmitAnswerResult } from '@/data/repository';
 import { findEnding, findScene, getAvailableChoices } from '@/engine/storyEngine';
@@ -351,18 +352,8 @@ function StoryPlayer({ caseId }: StoryPlayerProps) {
 
 function PlayerLoading() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="mx-auto grid w-full max-w-2xl place-items-center px-4 py-20 sm:px-6"
-    >
-      <div className="rounded-panel border-2 border-ink bg-surface px-8 py-10 text-center shadow-card">
-        <span
-          aria-hidden="true"
-          className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
-        />
-        <p className="mt-4 text-sm font-semibold text-ink-soft">Menyiapkan cerita…</p>
-      </div>
+    <div className="mx-auto grid w-full max-w-2xl place-items-center px-4 py-20 sm:px-6">
+      <TalaLoading label="Menyiapkan cerita…" />
     </div>
   );
 }
@@ -376,7 +367,7 @@ interface PlayerMessageProps {
 function PlayerMessage({ title, description, children }: PlayerMessageProps) {
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-14 sm:px-6 sm:py-20">
-      <div className="rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card sm:p-10">
+      <div className="animate-rise rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card sm:p-10">
         <span className="inline-flex rounded-lg border-2 border-ink bg-peach px-4 py-1.5 text-xs font-extrabold text-ink">
           TALA
         </span>

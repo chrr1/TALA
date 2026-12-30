@@ -44,13 +44,13 @@ export function LearningPath({ cases, progressList }: LearningPathProps) {
   return (
     <div className="space-y-6">
       {/* Bilah progres belajar ala Duolingo */}
-      <div className="flex flex-col gap-4 rounded-card border-2 border-ink bg-surface p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="animate-rise flex flex-col gap-4 rounded-card border-2 border-ink bg-surface p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex items-center gap-3.5">
           <div className="grid size-14 shrink-0 place-items-center rounded-xl border-2 border-ink bg-peach/60 shadow-soft">
             <Mascot
               mood={completedUnits > 0 ? 'encouraging' : 'idle'}
               size="sm"
-              className="size-11"
+              className="animate-float size-11"
             />
           </div>
           <div>
@@ -91,7 +91,11 @@ export function LearningPath({ cases, progressList }: LearningPathProps) {
           const isLast = index === cases.length - 1;
 
           return (
-            <li key={storyCase.id} className="relative flex gap-4 sm:gap-5">
+            <li
+              key={storyCase.id}
+              style={{ animationDelay: `${index * 70}ms` }}
+              className="animate-rise relative flex gap-4 sm:gap-5"
+            >
               {/* Garis & node nomor unit */}
               <div className="flex flex-col items-center">
                 <span

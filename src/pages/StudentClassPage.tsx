@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { LearningPath } from '@/components/home/LearningPath';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { TalaLoading } from '@/components/ui/TalaLoading';
 import { AlertIcon, ArrowLeftIcon, RefreshIcon } from '@/components/ui/icons';
 import { getErrorMessage, type CaseProgressSummary, type StudentSession } from '@/data/repository';
 import { useRepository } from '@/state/repositoryContext';
@@ -69,13 +70,7 @@ export function StudentClassPage() {
         </div>
 
         {state.status === 'loading' ? (
-          <div className="rounded-panel border-2 border-ink bg-surface px-6 py-12 text-center shadow-card">
-            <span
-              aria-hidden="true"
-              className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
-            />
-            <p className="mt-4 text-sm font-semibold text-ink-soft">Memuat materi kelas…</p>
-          </div>
+          <TalaLoading label="Memuat materi kelas…" />
         ) : null}
 
         {state.status === 'error' ? (
@@ -97,7 +92,7 @@ export function StudentClassPage() {
 
         {state.status === 'ready' ? (
           <div className="space-y-6">
-            <section className="rounded-panel border-2 border-ink bg-surface p-5 shadow-card sm:p-7">
+            <section className="animate-rise rounded-panel border-2 border-ink bg-surface p-5 shadow-card sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">

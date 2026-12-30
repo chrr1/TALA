@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button } from '@/components/ui/Button';
+import { TalaLoading } from '@/components/ui/TalaLoading';
 import { AlertIcon, ArrowRightIcon, CheckIcon, RefreshIcon } from '@/components/ui/icons';
 import {
   getErrorMessage,
@@ -289,13 +290,7 @@ export function TeacherDashboardPage() {
     <SiteLayout>
       <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-12">
         {isLoading ? (
-          <div className="rounded-panel border-2 border-ink bg-surface px-6 py-16 text-center shadow-card">
-            <span
-              aria-hidden="true"
-              className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
-            />
-            <p className="mt-4 text-sm font-semibold text-ink-soft">Memuat Dashboard Guru…</p>
-          </div>
+          <TalaLoading label="Memuat Dashboard Guru…" />
         ) : loadError ? (
           <div className="rounded-panel border-2 border-danger bg-danger-soft px-6 py-10 text-center">
             <AlertIcon className="mx-auto size-8 text-danger" />
@@ -310,7 +305,7 @@ export function TeacherDashboardPage() {
         ) : (
           <div className="space-y-8">
             {/* Header Guru */}
-            <section className="flex flex-col gap-5 rounded-panel border-2 border-ink bg-surface p-6 shadow-card lg:flex-row lg:items-center lg:justify-between lg:p-8">
+            <section className="animate-rise flex flex-col gap-5 rounded-panel border-2 border-ink bg-surface p-6 shadow-card lg:flex-row lg:items-center lg:justify-between lg:p-8">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs font-extrabold tracking-[0.16em] text-primary uppercase">

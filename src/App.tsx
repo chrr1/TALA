@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { TalaLoading } from '@/components/ui/TalaLoading';
 import { HomePage } from '@/pages/HomePage';
 import { RepositoryProvider } from '@/state/RepositoryProvider';
 
@@ -24,18 +25,8 @@ const NotFoundPage = lazy(() =>
 
 function RouteLoading() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="bg-chat-dots grid min-h-dvh w-full place-items-center px-6"
-    >
-      <div className="rounded-panel border-2 border-ink bg-surface px-8 py-8 text-center shadow-card">
-        <span
-          aria-hidden="true"
-          className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
-        />
-        <p className="mt-4 text-sm font-extrabold text-ink">Memuat halaman…</p>
-      </div>
+    <div className="bg-chat-dots grid min-h-dvh w-full place-items-center px-6">
+      <TalaLoading label="Memuat halaman…" />
     </div>
   );
 }

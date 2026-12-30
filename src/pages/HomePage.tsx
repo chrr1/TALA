@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { HomePixelBackdrop } from '@/components/home/HomePixelBackdrop';
 import { LearningPath } from '@/components/home/LearningPath';
+import { PlayableMiniStage } from '@/components/home/PlayableMiniStage';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { TalaLoading } from '@/components/ui/TalaLoading';
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -13,7 +15,6 @@ import {
   MessageSquareIcon,
   RefreshIcon,
 } from '@/components/ui/icons';
-import { HeroMascot } from '@/components/ui/Mascot';
 import { CASES } from '@/content/cases';
 import { getErrorMessage, type CaseProgressSummary } from '@/data/repository';
 import { useRepository } from '@/state/repositoryContext';
@@ -86,25 +87,20 @@ export function HomePage() {
       {/* Hero lapang dengan Tala besar interaktif & latar pixel-art */}
       <section className="relative overflow-hidden">
         <HomePixelBackdrop />
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-10 px-5 pt-12 pb-16 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14 lg:pt-20 lg:pb-24">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-8 px-5 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-14 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14 lg:pt-10 lg:pb-16">
           <div className="min-w-0 text-center lg:text-left">
-            <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-peach px-4 py-1.5 text-xs font-extrabold text-ink shadow-soft sm:text-sm">
-              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-              Game berpikir kritis · SD &amp; SMP
-            </p>
-
-            <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.035em] text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+            <h1 className="animate-rise text-4xl font-extrabold tracking-[-0.035em] text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
               Setiap pilihan{' '}
               <span className="inline-block rounded-2xl border-2 border-ink bg-peach px-3.5 py-0.5 text-ink shadow-soft">
                 punya akibat.
               </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed font-semibold text-ink-soft lg:mx-0 lg:text-lg">
+            <p className="animate-rise mx-auto mt-5 max-w-md text-base leading-relaxed font-semibold text-ink-soft [animation-delay:80ms] lg:mx-0 lg:text-lg">
               Mainkan cerita bercabang, hadapi dilema seru, dan temukan semua endingnya!
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+            <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:150ms] sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
               <ButtonLink
                 to="/main/sungai-hitam-di-desa-kami"
                 size="lg"
@@ -136,8 +132,8 @@ export function HomePage() {
             </ul>
           </div>
 
-          <div className="flex justify-center lg:justify-end">
-            <HeroMascot />
+          <div className="animate-rise w-full max-w-lg justify-self-center [animation-delay:120ms] lg:justify-self-end">
+            <PlayableMiniStage />
           </div>
         </div>
       </section>
@@ -167,7 +163,8 @@ export function HomePage() {
               return (
                 <li
                   key={step.title}
-                  className="group flex flex-col items-center rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card transition duration-150 hover:-translate-y-1 sm:p-8"
+                  style={{ animationDelay: `${index * 90}ms` }}
+                  className="animate-rise group flex flex-col items-center rounded-panel border-2 border-ink bg-surface p-7 text-center shadow-card transition duration-150 hover:-translate-y-1 sm:p-8"
                 >
                   <span className="inline-flex items-center rounded-lg border-2 border-ink bg-canvas px-2.5 py-0.5 text-[11px] font-extrabold text-ink">
                     Langkah {index + 1}
@@ -212,18 +209,7 @@ export function HomePage() {
 
           <div className="mt-10" aria-busy={casesState.status === 'loading'}>
             {casesState.status === 'loading' ? (
-              <div
-                role="status"
-                className="rounded-panel border-2 border-ink bg-surface px-6 py-14 text-center shadow-soft"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mx-auto block size-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary"
-                />
-                <p className="mt-4 text-sm font-semibold text-ink-soft">
-                  Memuat daftar cerita…
-                </p>
-              </div>
+              <TalaLoading label="Memuat daftar cerita…" />
             ) : null}
 
             {casesState.status === 'error' ? (
