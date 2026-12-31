@@ -15,7 +15,6 @@ import {
   MessageSquareIcon,
   RefreshIcon,
 } from '@/components/ui/icons';
-import { CASES } from '@/content/cases';
 import { getErrorMessage, type CaseProgressSummary } from '@/data/repository';
 import { useRepository } from '@/state/repositoryContext';
 import type { Case } from '@/types/models';
@@ -25,7 +24,7 @@ type CasesState =
   | { status: 'error'; message: string }
   | { status: 'ready'; cases: Case[]; progress: CaseProgressSummary[] };
 
-const HERO_HIGHLIGHTS = [`${CASES.length} cerita interaktif`, 'Banyak ending', 'Tanpa akun siswa'];
+const DEFAULT_CASE_COUNT = 6;
 
 const STEPS = [
   {
@@ -82,6 +81,10 @@ export function HomePage() {
     setReloadToken((token) => token + 1);
   };
 
+  const caseCount =
+    casesState.status === 'ready' ? casesState.cases.length : DEFAULT_CASE_COUNT;
+  const heroHighlights = [`${caseCount} cerita interaktif`, 'Banyak ending', 'Tanpa akun siswa'];
+
   return (
     <SiteLayout>
       {/* Hero lapang dengan Tala besar interaktif & latar pixel-art */}
@@ -120,7 +123,7 @@ export function HomePage() {
             </div>
 
             <ul className="mt-8 flex flex-wrap justify-center gap-2.5 lg:justify-start">
-              {HERO_HIGHLIGHTS.map((item) => (
+              {heroHighlights.map((item) => (
                 <li
                   key={item}
                   className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-surface/95 px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-[2px_2px_0_#18181B]"

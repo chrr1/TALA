@@ -8,7 +8,7 @@ const navLinkClass =
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-ink bg-canvas/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b-2 border-ink bg-canvas/95">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-[4.25rem] sm:px-6">
         <Brand />
         <nav aria-label="Navigasi utama" className="flex items-center gap-1 sm:gap-2">

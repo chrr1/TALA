@@ -203,7 +203,7 @@ export function StoryEnding({
       </div>
 
       {/* Header HUD tipis */}
-      <header className="relative z-20 shrink-0 border-b-2 border-ink bg-surface/90 px-3 py-2 backdrop-blur-[2px] sm:px-5 sm:py-2.5">
+      <header className="relative z-20 shrink-0 border-b-2 border-ink bg-surface/95 px-3 py-2 sm:px-5 sm:py-2.5">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
@@ -300,7 +300,7 @@ export function StoryEnding({
               </button>
             </div>
 
-            <article className="rounded-panel border-2 border-ink bg-surface/95 p-5 shadow-card backdrop-blur-[2px] sm:p-6">
+            <article className="rounded-panel border-2 border-ink bg-surface/95 p-5 shadow-card sm:p-6">
               <p className="text-[11px] font-extrabold tracking-[0.14em] text-primary uppercase">
                 Tala · Akhir Cerita
               </p>
@@ -349,7 +349,7 @@ export function StoryEnding({
           {/* Kolom kanan: kartu refleksi terpisah yang bersih & lega */}
           <section
             aria-labelledby="reflection-card-heading"
-            className="rounded-panel border-2 border-ink bg-surface/95 p-5 shadow-card backdrop-blur-[2px] sm:p-7"
+            className="rounded-panel border-2 border-ink bg-surface/95 p-5 shadow-card sm:p-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">

@@ -446,7 +446,7 @@ export function StoryChat({
       <PixelBackground caseId={storyCase.id} sceneId={scene.id} />
 
       {/* Header HUD tipis di atas */}
-      <header className="relative z-20 shrink-0 border-b-2 border-ink bg-surface/90 px-3 py-2 backdrop-blur-[2px] sm:px-5 sm:py-2.5">
+      <header className="relative z-20 shrink-0 border-b-2 border-ink bg-surface/95 px-3 py-2 sm:px-5 sm:py-2.5">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
@@ -680,7 +680,7 @@ export function StoryChat({
           <div
             onClick={!showChoices && !pendingChoice ? handleAdvance : undefined}
             className={cn(
-              'rounded-panel rounded-tl-none border-2 border-ink bg-surface/95 p-3.5 shadow-card backdrop-blur-[2px] sm:p-4',
+              'rounded-panel rounded-tl-none border-2 border-ink bg-surface/95 p-3.5 shadow-card sm:p-4',
               !showChoices && !pendingChoice ? 'cursor-pointer' : '',
             )}
           >
